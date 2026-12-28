@@ -2,9 +2,8 @@
   async function dispatchSchoolScheduleUpload(file,handlers,detectFileKind){
     if(!file)throw new Error('Nessun file selezionato.');
     const kind=await detectFileKind(file);
-    if(kind==='pdf')return handlers.pdf(file);
-    if(kind==='excel')return handlers.excel(file);
-    throw new Error(`Formato non supportato (${file.type||file.name||'sconosciuto'}). Seleziona un file Excel (.xlsx/.xls) o PDF (.pdf).`);
+    if(['pdf','excel','word','image'].includes(kind)&&typeof handlers[kind]==='function')return handlers[kind](file);
+    throw new Error('Formato non supportato. Usa Excel, PDF, Word o una foto.');
   }
   root.OrarioSchoolUploadDispatcher={dispatchSchoolScheduleUpload};
 })(typeof window!=='undefined'?window:globalThis);

@@ -1,3 +1,4 @@
+import {enrollmentKey} from './_enrollment.js';
 import {json,currentUser,requireMember,getJSON,setJSON,setMembership,getMembership,normalizeEmail} from './_lib.js';
 import {mayRevoke,lookupIdentityAccount} from './_member_ops.js';
 
@@ -54,6 +55,7 @@ export default async (req,context) => {
       if(!mayRevoke(list,email))return json(409,{error:'L’ultimo amministratore attivo non può essere revocato. Assegnane prima un altro.'});
       const updated={...current,status:'revoked',revokedAt:new Date().toISOString(),revokedBy:user.id};
       await setMembership(email,updated);
+      if(current?.role==='teacher')await setJSON(enrollmentKey(code,email),{enabled:false,updatedAt:new Date().toISOString(),updatedBy:user.id});
       list[ix]=updated;await setJSON(`school-members/${code}`,list);
       return json(200,{ok:true,membership:updated,members:list});
     }
@@ -73,6 +75,7 @@ export default async (req,context) => {
       status:account?.confirmedAt?'active':'pending',joinedAt:new Date().toISOString(),
       displayName:String(body.displayName||'').slice(0,120),assignedBy:user.id
     };
+    if(role==='teacher')await setJSON(enrollmentKey(code,email),{enabled:true,updatedAt:new Date().toISOString(),updatedBy:user.id});
     await setMembership(email,membership);
 
     if(ix>=0) list[ix]={...list[ix],...membership}; else list.push(membership);
