@@ -45,8 +45,9 @@ test('Portale scuola e pannello piattaforma non eliminano orari esistenti per re
   assert.doesNotMatch(handlers[0],/action==='delete-school'/);
   assert.match(handlers[0],/revoke-accreditation/);
   assert.match(handlers[1],/mayRevoke\(list,email\)/);
-  assert.match(handlers[2],/prior\?\.status==='revoked'/);
-  assert.match(handlers[2],/invitation\.userId===user\.id/);
+  const enrollment=fs.readFileSync(new URL('../netlify/functions/_enrollment.js',import.meta.url),'utf8');
+  assert.match(enrollment,/previous\?\.status==='revoked'/);
+  assert.match(handlers[2],/connectVerifiedSchool\(user,code/);
   assert.doesNotMatch(handlers[1],/schedules\/\$\{code\}.*delete/);
   assert.match(fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8'),/Scuole accreditate/);
   assert.match(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'),/Gestione accessi/);

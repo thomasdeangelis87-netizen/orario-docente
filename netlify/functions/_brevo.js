@@ -152,3 +152,19 @@ export async function sendSchoolLinkRequestEmail({to,schoolName,teacherName='',t
   if(!response.ok)throw new SchoolEmailError('email_provider_rejected',data.message||`Invio email rifiutato dal provider (HTTP ${response.status})`,{status:response.status});
   return data;
 }
+
+export async function sendTeacherInvitation({to,schoolName,code}){
+  const apiKey=env('BREVO_API_KEY');
+  if(!apiKey)throw new Error('Brevo non configurato');
+  const {senderEmail,senderName}=schoolEmailConfiguration();
+  const htmlContent='<p>Sei stato autorizzato a collegarti a '+escapeHtml(schoolName)+
+    ' su Orario Docente.</p><p>Registrati o accedi con questa stessa email su '+
+    '<a href="https://orariodocente.it/">Orario Docente</a> e seleziona la scuola.</p><p>Codice scuola '+
+    escapeHtml(code)+'</p>';
+  const response=await fetch('https://api.brevo.com/v3/smtp/email',{
+    method:'POST',headers:{accept:'application/json','content-type':'application/json','api-key':apiKey},
+    body:JSON.stringify({sender:{email:senderEmail,name:senderName},to:[{email:to}],
+      subject:'Invito Orario Docente – '+String(schoolName).replace(/[\r\n]/g,' '),htmlContent})
+  });
+  if(!response.ok)throw new Error('Invio email non riuscito');
+}

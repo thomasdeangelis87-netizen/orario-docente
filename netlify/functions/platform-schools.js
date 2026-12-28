@@ -1,4 +1,5 @@
-import {json,getJSON,setJSON,setMembership,listKeys,normalizeCode,normalizeEmail} from './_lib.js';
+import {schoolDomain,domainKey} from './_enrollment.js';
+import {json,getJSON,setJSON,setMembership,deleteJSON,listKeys,normalizeCode,normalizeEmail} from './_lib.js';
 import {mayRevoke,lookupIdentityAccount} from './_member_ops.js';
 import {changeManagerLogin,changeKey,reconcileEmailChange} from './_school_email_change.js';
 import {sendSchoolApprovalEmail} from './_brevo.js';
@@ -52,6 +53,18 @@ export default async (req,context={})=>{
     const code=normalizeCode(body.code), data=(await accreditedCatalog({read:getJSON,write:setJSON,list:listKeys},code))[0];
     if(!data)return json(404,{error:'Scuola non trovata'});
     const {school,members}=data, action=String(body.action||'');
+    if(['verify-domain','remove-domain'].includes(action)){
+      const domain=schoolDomain(body.domain);
+      if(!domain)return json(400,{error:'Dominio condiviso o non valido.'});
+      const key=domainKey(domain),existing=await getJSON(key);
+      if(existing&&existing.code!==code)return json(409,{error:'Dominio già associato a un altro istituto.'});
+      if(action==='verify-domain'){
+        if(body.exclusiveVerified!==true||body.confirmation!==code)
+          return json(400,{error:'Conferma la verifica della titolarità esclusiva del dominio.'});
+        await setJSON(key,{code,verified:true,verifiedAt:new Date().toISOString(),verifiedBy:'platform-admin'});
+      }else await deleteJSON(key);
+      return json(200,{ok:true});
+    }
     if(['approve-account-change','reject-account-change'].includes(action)){
       const {admin}=await import('@netlify/identity');
       const outcome=await decideAccountChange({code,id:String(body.requestId||''),action,

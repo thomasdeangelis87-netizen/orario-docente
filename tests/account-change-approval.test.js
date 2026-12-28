@@ -60,6 +60,8 @@ test('UI docente gestisce la richiesta in attesa e il pannello mostra approva/ri
  assert.match(admin,/Richieste cambio account scuola/);
  assert.match(admin,/data-account-approve/);
  assert.match(admin,/data-account-reject/);
- assert.match(join,/identity-check-unavailable/);
- assert.match(join,/requestAccountChange\(/);
+ const connect=fs.readFileSync(new URL('../netlify/functions/_connect_verified.js',import.meta.url),'utf8');
+ assert.match(join,/connectVerifiedSchool\(/);
+ assert.match(connect,/account-conflict/);
+ assert.match(connect,/requestAccountChange\(/);
 });

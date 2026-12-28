@@ -118,6 +118,9 @@ async function requireMember(user, roles=[]){
   const membership=await getMembership(user);
   if(!membership) return {error:json(403,{error:'Account non collegato a una scuola.'})};
   if(membership.status!=='active'||roles.length && !roles.includes(membership.role)) return {error:json(403,{error:'Permessi insufficienti.'})};
+  const {needsEnrollmentCheck,hasAuthorization}=await import('./_enrollment.js');
+  if(needsEnrollmentCheck(membership)&&!await hasAuthorization(membership.code,user.email,getJSON))
+    return {error:json(403,{error:'Il referente deve verificare la tua appartenenza alla scuola.'})};
   const school=await getJSON(`schools/${normalizeCode(membership.code)}`);
   if(!school || school.status!=='active') return {error:json(403,{error:'Scuola non attiva.'})};
   return {membership:{...membership,code:normalizeCode(membership.code)},school};

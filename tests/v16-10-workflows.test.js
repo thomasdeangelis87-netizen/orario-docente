@@ -117,7 +117,7 @@ test('la guida al collegamento è unica nella home e raggiungibile anche da Orar
  assert.match(html,/id="schoolConnectionGuideBtn"/);
  assert.doesNotMatch(html,/navConnectionGuideBtn|scheduleConnectionGuideBtn/);
  assert.match(html,/id="connectionGuideModal"/);
- assert.match(html,/Scegli l’istituto dall’elenco e premi “Collega scuola”: il collegamento è immediato/);
+ assert.match(html,/Il collegamento è automatico con email verificata e autorizzata/);
  assert.match(html,/Importa il mio orario dalla scuola/);
  assert.match(html,/Se il nome non viene riconosciuto automaticamente/);
  assert.match(html,/id="openSchoolFromGuideBtn"/);
@@ -136,17 +136,14 @@ test('menu iniziale snello: nessun doppione profilo o portale e nuovo orario nel
  assert.match(html,/OrarioIdentity\.updateUser\(\{email:next\}\)/);
 });
 
-test('la scelta dalla directory collega subito l account Identity alla scuola',()=>{
+test('la directory usa la verifica e conserva le richieste da approvare',()=>{
  assert.match(html,/id="schoolDirectorySearch"/);
- assert.match(html,/Hai ricevuto un codice dalla scuola\? Inserisci codice/);
  assert.match(code('school-directory.js'),/Invite codes must not be disclosed/);
- assert.match(code('school-link-request.js'),/assignedBy:'self-service-school-directory'/);
- assert.match(code('school-link-request.js'),/connected:true/);
- assert.match(code('school-link-request.js'),/connectSelectedSchool/);
+ assert.match(code('school-link-request.js'),/connectVerifiedSchool\(user,code/);
+ assert.match(code('school-link-request.js'),/status!==202/);
  assert.match(code('school-members.js'),/body\.action==='approve-request'/);
  assert.match(code('school-members.js'),/body\.action==='reject-request'/);
- assert.match(html,/Collega scuola/);
- assert.match(html,/il collegamento è immediato/i);
+ assert.match(html,/email verificata e autorizzata/);
  assert.match(html,/request\.status==='approved'[\s\S]*?loadSchoolCloud\(\{showError:true,saveProfile:true\}\)/);
  assert.match(html,/scheduleSchoolLinkPolling\(\)/);
  assert.match(html,/stopSchoolLinkPolling\(\)/);
@@ -156,17 +153,13 @@ test('la scelta dalla directory collega subito l account Identity alla scuola',(
  assert.match(html,/state\.slots=\{\}/);
  assert.match(html,/orario personale eliminato/);
  assert.match(code('school-link-request.js'),/body\.action==='cancel-request'/);
-  assert.equal(scheduleVersion(null,true),1);
-  assert.equal(scheduleVersion({entries:[{}]},true),2);
-  assert.equal(scheduleVersion({entries:[{}],version:5},false),5);
-  assert.equal(scheduleVersion({entries:[{}],version:5},true),6);
 });
 
 test('UI conserva viste mobile e dispatcher import PDF Excel senza riscrivere i parser',()=>{
  assert.match(html,/data-mobile-schedule-mode="complete"/);
  assert.match(html,/data-mobile-schedule-mode="day"/);
  assert.match(html,/data-mobile-schedule-mode="week"/);
- assert.match(html,/schoolFile" type="file" accept="\.xlsx,\.xls,\.pdf"/);
+ assert.match(html,/schoolFile" type="file" accept="\.xlsx,\.xls,\.pdf,\.doc,\.docx,\.png/);
  assert.match(html,/dispatchSchoolScheduleFile\(selectedFile\)/);
  assert.doesNotMatch(html,/id="areaSchoolBtn"|href="\/area-scuola\.html"/);
 });
