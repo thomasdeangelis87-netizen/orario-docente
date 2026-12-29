@@ -23,6 +23,7 @@
       info.sourceLines=list(next.notes);
       delete info.teacherLabels;
     }
+    if(old.activity!==next.activity)info.activities=next.activity.split(' / ').map(clean).filter(Boolean);
     info.personalEdited=true;
     return [next.activity,next.time,info];
   }
