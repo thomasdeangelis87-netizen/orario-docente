@@ -115,6 +115,9 @@ async function setMembership(email,m){
   return await setJSON(`members-by-email/${emailKey(email)}`,record);
 }
 async function requireMember(user, roles=[]){
+  // Student accounts never receive school management or full schedule access.
+  if(user?.id && await getJSON(`student-enrollments/${encodeURIComponent(String(user.id))}`))
+    return {error:json(403,{error:'Accesso riservato ai docenti e ai referenti.'})};
   const membership=await getMembership(user);
   if(!membership) return {error:json(403,{error:'Account non collegato a una scuola.'})};
   if(membership.status!=='active'||roles.length && !roles.includes(membership.role)) return {error:json(403,{error:'Permessi insufficienti.'})};
