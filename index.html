@@ -27,7 +27,8 @@
 <script src="/school-upload-dispatcher.js?v=16.10.0"></script>
 <script src="/school-update.js?v=16.10.0"></script>
 <script src="/school-teacher-match.js?v=16.14.3"></script>
-<script src="/school-excel-audit.js?v=16.14.3"></script>
+<script src="/school-excel-audit.js?v=16.14.4"></script>
+<script src="/school-personal-sheet.js?v=16.14.4"></script>
 <script src="/school-hours-sync.js?v=16.10.19"></script>
 <script src="/school-permissions.js?v=16.10.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
@@ -956,7 +957,12 @@ async function importWholeSchoolExcel(file){
  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
  const warnings=window.OrarioExcelAudit.auditIgnoredSupport(wb.SheetNames.map(name=>({name,rows:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''})})));
  const paired=parseClassSheets(wb,file.name);
- if(paired)return {...paired,blockingImportWarnings:warnings};
+ if(paired){
+   const result=window.OrarioPersonalSheet.supplementPersonalClasses(wb.SheetNames.map(name=>({name,rows:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''})})),paired);
+   const review=result.personalClassReview;
+   if(review.added||review.unmatched)warnings.push(`Confronto con il foglio docenti · ${review.added} impegni aggiuntivi proposti · ${review.unmatched} celle con docente da identificare. Verificare le assegnazioni prima di pubblicare.`);
+   return {...result,blockingImportWarnings:warnings};
+ }
  let best=null;for(const name of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''});try{const parsed=parseWholeSchoolRows(rows,file.name+' · '+name);if(!best||parsed.entries.length>best.entries.length)best=parsed}catch(e){}}
  if(!best)throw new Error('Non riesco a riconoscere l’orario completo in questo Excel.');
  best.classCells=[];return {...best,blockingImportWarnings:warnings};
@@ -1005,7 +1011,7 @@ function renderPersonalLegend(){
 
   el.innerHTML=html;
 }
-function sameClass(a,b){const A=canonicalActivity(a),B=canonicalActivity(b);return !!A&&!!B&&(A===B||A.includes(B)||B.includes(A))}
+function sameClass(a,b){const A=window.OrarioPersonalSheet.classKey(a),B=window.OrarioPersonalSheet.classKey(b);return A&&B?A===B:!!canonicalActivity(a)&&canonicalActivity(a)===canonicalActivity(b)}
 function refreshSchoolFilters(){const t=schoolTeacherFilter.value,c=schoolClassFilter.value;schoolTeacherFilter.innerHTML='<option value="">Tutti i docenti</option>'+schoolTeacherNames().slice().sort((a,b)=>a.localeCompare(b,'it')).map(name=>`<option>${esc(name)}</option>`).join('');schoolClassFilter.innerHTML='<option value="">Tutte le classi</option>'+schoolClasses().map(x=>`<option>${esc(x)}</option>`).join('');if([...schoolTeacherFilter.options].some(o=>o.value===t))schoolTeacherFilter.value=t;if([...schoolClassFilter.options].some(o=>o.value===c))schoolClassFilter.value=c}
 function renderClassSchedule(el,className){
  if(!el)return;
