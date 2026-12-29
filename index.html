@@ -437,7 +437,6 @@ function clampPeriods(v,def=6){v=parseInt(v,10);return Number.isFinite(v)?Math.m
 function schoolMaxPeriods(){schoolData.maxPeriods=clampPeriods(schoolData.maxPeriods,6);return schoolData.maxPeriods}
 function personalMaxPeriods(){state.meta.maxPeriods=clampPeriods(state.meta.maxPeriods,6);return state.meta.maxPeriods}
 let pendingImport=null,pendingPdfChoice=null;
-const THOMAS_STATE={meta:{firstName:'Thomas',lastName:'De Angelis',teacher:'THOMAS DE ANGELIS',teaching:'Laboratorio di servizi enogastronomici – settore cucina',subject:'B020',school:'Istituto Omnicomprensivo Ancel Keys',validFrom:'11/09/2026',maxPeriods:6,schoolCode:'',schoolRole:'teacher'},slots:{'0-0':['5° BE','08:25 – 09:26'],'2-0':['2° B','08:25 – 09:26'],'3-0':['5° BE','08:25 – 09:26'],'4-0':['5° BE','08:24 – 09:15'],'2-1':['2° B','09:26 – 10:27'],'3-1':['5° BE','09:26 – 10:27'],'4-1':['D','09:15 – 10:06'],'1-2':['5° BE','10:06 – 10:57'],'2-2':['2° B','10:27 – 11:28'],'3-2':['5° BE','10:27 – 11:28'],'4-2':['D','10:06 – 10:57'],'1-3':['D','10:57 – 11:48'],'2-3':['2° B','11:28 – 12:29'],'3-3':['D','11:28 – 12:29'],'1-4':['2° B','11:48 – 12:39'],'3-4':['5° BS','12:29 – 13:30'],'1-5':['5° BE','12:39 – 13:30'],'4-5':['2° B','12:39 – 13:30']}};
 const EMPTY_STATE={meta:{firstName:'',lastName:'',teacher:'',teaching:'',subject:'',school:'',validFrom:'',maxPeriods:6,schoolCode:'',schoolRole:'teacher',schoolTeacherName:''},slots:{}};
 let state=clone(EMPTY_STATE),currentUser=null,activeKey=null,saveTimer=null,hasCloudState=false,schoolCloudReady=false,schoolCloudVerified=false,schoolAuditStatus='unknown',schoolCloudError='';
 let personalMobileMode='complete',personalMobileDay=null;
@@ -523,7 +522,7 @@ async function apiCall(name,options={}){
   if(!currentUser)throw new Error('Accesso richiesto');
   const headers=authenticatedHeaders(options.headers||{});
   if(options.body && !(options.body instanceof FormData) && !headers['Content-Type'])headers['Content-Type']='application/json';
-  const res=await fetch('/.netlify/functions/'+name,{...options,headers,credentials:'omit'});
+  const res=await fetch('/.netlify/functions/'+name,{...options,headers,credentials:'omit',cache:'no-store'});
   let data={};try{data=await res.json()}catch(e){}
   if(!res.ok){
     const base=data.error||('Errore cloud '+res.status);
@@ -543,7 +542,7 @@ async function loadPersistentProfile(){
     return data.profile||null;
   }catch(e){
     console.warn('Lettura profilo persistente:',e);
-    return null;
+    throw e;
   }
 }
 async function savePersistentProfile(completed=true){
@@ -664,12 +663,6 @@ function showLoading(){bootView.classList.remove('hidden');authView.classList.ad
 function getLegacy(){try{const raw=localStorage.getItem('orarioDocenteStateV3');if(!raw)return null;const x=JSON.parse(raw);if(!validState(x))return null;return x}catch(e){return null}}
 function normalizeLegacy(x){const out=clone(x);if(out.meta.teacher&&!out.meta.firstName){const t=(out.meta.teacher||'').trim();if(/DE ANGELIS THOMAS/i.test(t)){out.meta.firstName='Thomas';out.meta.lastName='De Angelis'}else{const parts=t.split(/\s+/);out.meta.firstName=parts.shift()||'';out.meta.lastName=parts.join(' ')||''}}return out}
 
-function looksLikeThomasSeed(x){
-  if(!validState(x))return false;
-  const n=normText([x.meta.firstName,x.meta.lastName].filter(Boolean).join(' '));
-  const slots=Object.keys(x.slots||{});
-  return n==='thomas de angelis' && slots.length>=10;
-}
 async function persistProfileNow(){
   if(!currentUser)return false;
   try{
@@ -716,30 +709,22 @@ async function handleUser(user){
  loadSchoolLocal();
 
  const meta=user.userMetadata||{};
- const email=(user.email||'').trim().toLowerCase();
- const isThomas=email==='thomasdeangelisconsulting@gmail.com';
-
- // The server profile and Identity metadata belong only to this Identity ID.
- const persistent=await loadPersistentProfile();
+ // A failed cloud read must never be treated as an empty account.
+ let persistent;
+ try{persistent=await loadPersistentProfile()}
+ catch(error){
+  if(String(currentUser?.id||'')!==loginId)return;
+  console.error('Lettura profilo non riuscita:',error);
+  currentUser=null;
+  showAuth();
+  toast('Impossibile caricare il profilo. Ricarica la pagina per riprovare.');
+  return;
+ }
  if(String(currentUser?.id||'')!==loginId)return;
- let cloud=(persistent&&validState(persistent.state)) ? persistent.state : meta.orarioDocente;
+ // Only this account's saved data may be restored. New accounts start empty.
+ const cloud=persistent&&validState(persistent.state) ? persistent.state : meta.orarioDocente;
  hasCloudState=validState(cloud);
-
- // Repair old accounts that accidentally inherited Thomas's seeded timetable.
- if(!isThomas && hasCloudState && looksLikeThomasSeed(cloud)){
-   state=clone(EMPTY_STATE);
-   hasCloudState=false;
-   cloud=null;
- }
-
- if(isThomas&&hasCloudState&&!cloud.meta.teaching){
-   cloud.meta.teaching='Laboratorio di servizi enogastronomici – settore cucina';
- }
-
- if(isThomas&&!hasCloudState){
-   state=clone(THOMAS_STATE);
-   hasCloudState=true;
- }else if(hasCloudState){
+ if(hasCloudState){
    state=clone(cloud);
  }else{
    state=clone(EMPTY_STATE);
