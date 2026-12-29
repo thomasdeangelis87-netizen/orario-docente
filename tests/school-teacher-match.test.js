@@ -22,3 +22,8 @@ test('non duplica i docenti e mantiene separati gli impegni',()=>{
   assert.deepEqual(match.namesForEntry({teacher:'ROSSI M. / BIANCHI L.',coTeachers:['rossi m.','VERDI A.']}),['ROSSI M.','BIANCHI L.','VERDI A.']);
   assert.equal(match.teacherEntries([lesson,{...lesson,period:3}],'BIANCHI L.').length,2);
 });
+
+test('separa anche nomi consecutivi con iniziali e virgole finali',()=>{
+  assert.deepEqual(match.namesForEntry({teacher:'PIEZZO L. SANGIOVANNI D.'}),['PIEZZO L.','SANGIOVANNI D.']);
+  assert.deepEqual(match.namesForEntry({teacher:'GUERCIO A,'}),['GUERCIO A']);
+});
