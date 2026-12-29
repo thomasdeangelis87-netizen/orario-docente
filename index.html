@@ -26,7 +26,8 @@
 <script src="/schedule-file-type.js?v=16.10.0"></script>
 <script src="/school-upload-dispatcher.js?v=16.10.0"></script>
 <script src="/school-update.js?v=16.10.0"></script>
-<script src="/school-teacher-match.js?v=16.14.2"></script>
+<script src="/school-teacher-match.js?v=16.14.3"></script>
+<script src="/school-excel-audit.js?v=16.14.3"></script>
 <script src="/school-hours-sync.js?v=16.10.19"></script>
 <script src="/school-permissions.js?v=16.10.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
@@ -952,7 +953,13 @@ async function importWholeSchoolPdf(file){
   return{...parsed,importFormat:'pdf',source:`${file.name} · PDF ${format} (${parsed.pagesAnalyzed} pagine analizzate)`,loadedAt:new Date().toLocaleString('it-IT')};
 }
 async function importWholeSchoolExcel(file){
- const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const paired=parseClassSheets(wb,file.name);if(paired)return paired;let best=null;for(const name of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''});try{const parsed=parseWholeSchoolRows(rows,file.name+' · '+name);if(!best||parsed.entries.length>best.entries.length)best=parsed}catch(e){}}if(!best)throw new Error('Non riesco a riconoscere l’orario completo in questo Excel.');best.classCells=[];return best
+ const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+ const warnings=window.OrarioExcelAudit.auditIgnoredSupport(wb.SheetNames.map(name=>({name,rows:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''})})));
+ const paired=parseClassSheets(wb,file.name);
+ if(paired)return {...paired,blockingImportWarnings:warnings};
+ let best=null;for(const name of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''});try{const parsed=parseWholeSchoolRows(rows,file.name+' · '+name);if(!best||parsed.entries.length>best.entries.length)best=parsed}catch(e){}}
+ if(!best)throw new Error('Non riesco a riconoscere l’orario completo in questo Excel.');
+ best.classCells=[];return {...best,blockingImportWarnings:warnings};
 }
 async function dispatchSchoolScheduleFile(file){return window.OrarioSchoolUploadDispatcher.dispatchSchoolScheduleUpload(file,{pdf:importWholeSchoolPdf,excel:importWholeSchoolExcel},window.OrarioScheduleFileType.detectScheduleFileKind)}
 function schoolClasses(){const set=new Map();const src=(schoolData.classCells&&schoolData.classCells.length)?schoolData.classCells.map(x=>x.className):schoolData.entries.map(e=>e.activity);src.forEach(a=>{a=cleanCell(a);if(!a||/^D$/i.test(a)||/^LIBERO$/i.test(a))return;const k=canonicalActivity(a);if(!set.has(k))set.set(k,a)});return [...set.values()].sort((a,b)=>a.localeCompare(b,'it',{numeric:true}))}
@@ -1408,6 +1415,7 @@ async function publishSchoolScheduleFile(selectedFile){
  try{
   const keepTimes=clone(schoolPeriodTimes()),keepBreaks=clone(ensureSchoolBreaks()),keepMax=schoolMaxPeriods();
   schoolData=await dispatchSchoolScheduleFile(selectedFile);
+  if(schoolData.blockingImportWarnings?.length)throw new Error(schoolData.blockingImportWarnings.join(" "));
   const isPdf=schoolData.importFormat==='pdf';
   if(!isPdf||!schoolData.periodTimes||!Object.values(schoolData.periodTimes).some(x=>Array.isArray(x)&&x.some(Boolean)))schoolData.periodTimes=keepTimes;
   schoolData.breaks=keepBreaks;schoolData.maxPeriods=Math.max(keepMax,clampPeriods(schoolData.maxPeriods,6));
@@ -1432,6 +1440,9 @@ function renderSchoolImportReview(){
  const data=reviewedSchoolData, names=window.OrarioSchoolTeacherMatch.teacherNames(data?.teachers,entries);
  const co=entries.filter(e=>window.OrarioSchoolTeacherMatch.namesForEntry(e).length>1).length;
  reviewElement('schoolImportReviewSummary').textContent=`${data?.source||''} · ${names.length} docenti · ${entries.length} impegni · ${co} righe con compresenza · ${data?.failures?.length||0} pagine con errori. ${visible.length>2000?'Mostrate le prime 2000 righe, usa il filtro.':''} Nessun dato pubblicato da questa verifica.`;
+ const warnings=data?.blockingImportWarnings||[];
+ if(warnings.length)reviewElement('schoolImportReviewSummary').textContent+=' '+warnings.join(' ');
+ reviewElement('publishReviewedScheduleBtn').disabled=warnings.length>0;
 }
 async function previewSchoolSchedule(file){
  if(!window.OrarioSchoolPermissions.canManageSchool(state.meta.schoolRole))throw new Error('Permessi insufficienti.');
