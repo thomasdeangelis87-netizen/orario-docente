@@ -28,3 +28,8 @@ test('aggiorna dettagli senza conservare etichette importate obsolete',()=>{
  assert.deepEqual(next[2].sourceLines,['Bianchi']);
  assert.equal(next[2].teacherLabels,undefined);
 });
+test('la modifica manuale aggiorna anche le classi usate dalla vista personale',()=>{
+ const old=['3A / 3B','08:00',{activities:['3A','3B']}];
+ const next=update(old,{...values(old),activity:'4A / 4B'});
+ assert.deepEqual(next[2].activities,['4A','4B']);
+});
