@@ -1,7 +1,7 @@
 (function(root){
   const clean=value=>String(value??'').trim().replace(/\s+/g,' ');
   const norm=value=>clean(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
-  const split=value=>String(value??'').split(/\s*(?:\+|\/|&|;|\n)\s*/).map(clean).filter(Boolean);
+  const split=value=>String(value??'').split(/\s*(?:\+|\/|&|;|\n)\s*|(?<=\.)\s+(?=[A-ZÀ-Ÿ][A-ZÀ-Ÿ' ]+\s+[A-Z]\.(?:\s|$))/).map(s=>clean(s).replace(/[,;]+$/,'')).filter(Boolean);
   function unique(values){
     const seen=new Set();
     return values.map(clean).filter(value=>{const key=norm(value);if(!key||seen.has(key))return false;seen.add(key);return true});
