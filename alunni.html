@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2a5b">
+<title>Area alunni · Orario Docente</title>
+<link rel="stylesheet" href="/student-area.css">
+</head>
+<body>
+<header><a href="/">Orario Docente</a><span>Area alunni</span></header>
+<main>
+<section id="studentAuth" class="card">
+<h1>Orario per gli alunni</h1>
+<p>Accedi per ritrovare l’orario della tua classe o crearne uno nuovo.</p>
+<div class="tabs"><button id="showLogin" type="button">Accedi</button><button id="showSignup" type="button">Registrati</button></div>
+<form id="studentAuthForm">
+<label id="nameField" hidden>Nome e cognome<input id="studentName" autocomplete="name"></label>
+<label>Email<input id="studentEmail" type="email" autocomplete="email" required></label>
+<label>Password<input id="studentPassword" type="password" minlength="8" autocomplete="current-password" required></label>
+<button id="authSubmit" type="submit">Accedi</button>
+</form>
+<button id="recover" class="secondary" type="button">Password dimenticata?</button>
+</section>
+<section id="studentSetup" class="card" hidden>
+<h1>Collega la tua classe</h1>
+<p>Inserisci il codice della scuola fornito dal tuo istituto, poi scegli la classe.</p>
+<form id="lookupForm"><label>Codice scuola<input id="schoolCode" required maxlength="40" autocapitalize="characters"></label><button>Trova classi</button></form>
+<form id="enrollForm" hidden><label>Classe<select id="classSelect" required></select></label><button>Salva la mia classe</button></form>
+</section>
+<section id="studentDashboard" class="card" hidden>
+<div class="heading"><div><p id="schoolName"></p><h1 id="dashboardTitle">La mia classe</h1></div><button id="changeClass" class="secondary" type="button">Cambia classe</button></div>
+<div class="tabs" aria-label="Tipo di orario"><button id="myClassTab">La mia classe</button><button id="otherClassTab">Altre classi</button><button id="teacherTab">Docenti</button></div>
+<label id="browseField" hidden>Seleziona<select id="browseSelect"></select></label>
+<p id="scheduleMeta"></p>
+<div id="scheduleGrid" class="schedule"></div>
+</section>
+<p id="studentStatus" role="status" aria-live="polite"></p>
+<button id="studentLogout" class="secondary" hidden>Esci dall’account</button>
+</main>
+<script src="/student-area.js"></script>
+<script type="module" src="/identity-client.js"></script>
+</body></html>
