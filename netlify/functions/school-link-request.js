@@ -22,6 +22,7 @@ export default async(req,context)=>{
  try{
   const user=await currentUser(req,context);if(!user)return json(401,{error:'Accesso richiesto'});
   if(!user.id)return json(403,{error:'ID account non disponibile'});
+  if(await getJSON(`student-enrollments/${encodeURIComponent(String(user.id))}`))return json(403,{error:'Account registrato nell’area alunni.'});
   const requestKey=`link-requests-by-user/${encodeURIComponent(user.id)}`;
   if(req.method==='GET'){
    const existing=await getJSON(requestKey);
