@@ -103,4 +103,33 @@ export function parseTeacherMatrixSchoolPages(pages,options={}){
  return{teachers:[...teachersMap.values()],entries,classCells,maxPeriods:Math.max(...entries.map(e=>e.period)),periodTimes:{},failures:[],pagesAnalyzed:pages.length,matrixFormat:true};
 }
 
+// A school PDF can contain a cover, individual pages and teacher matrices.
+export function parseAllSchoolPdfPages(pages,options={}){
+ if(!Array.isArray(pages)||!pages.length)throw new Error('Il PDF non contiene pagine leggibili.');
+ const individual=[],matrix=[],unrecognizedPages=[];
+ for(const page of pages){
+  const hasDays=new Set(page.items.flatMap(i=>{const n=norm(i.str).replace(/ /g,'');const d=DAY_NAMES.findIndex(x=>n.startsWith(x));return d>=0?[d]:[]})).size>=4;
+  const matrixHeader=page.items.some(i=>norm(i.str)==='DOCENTE'&&i.x<page.width*.12);
+  if(hasDays&&matrixHeader)matrix.push(page);
+  else if(detectTeacherHeader(page))individual.push(page);
+  else if(hasDays||matrixHeader||!page.items.length)unrecognizedPages.push(page.number);
+ }
+ const parts=[],failures=[];
+ if(individual.length){
+  try{parts.push(parseIndexEducationSchoolPages(individual,options))}
+  catch(e){for(const p of individual)failures.push({pageNumber:p.number,error:String(e.message||e)})}
+ }
+ for(const p of matrix){
+  try{parts.push(parseTeacherMatrixSchoolPages([p],options))}
+  catch(e){failures.push({pageNumber:p.number,error:String(e.message||e)})}
+ }
+ const entries=parts.flatMap(p=>p.entries||[]),classCells=parts.flatMap(p=>p.classCells||[]);
+ if(!entries.length)throw new Error('Non riconosco gli orari nelle pagine del PDF. Se è una scansione serve una versione con testo selezionabile.');
+ const teachers=parts.flatMap(p=>p.teachers||[]);
+ return {teachers,entries,classCells,maxPeriods:Math.max(...parts.map(p=>p.maxPeriods||1)),
+  periodTimes:parts.find(p=>Object.values(p.periodTimes||{}).some(v=>v.some(Boolean)))?.periodTimes||{},
+  failures:[...failures,...parts.flatMap(p=>p.failures||[])],unrecognizedPages,
+  pagesAnalyzed:pages.length,parsedPages:individual.length+matrix.length};
+}
+
 export const _test={norm,minutes,timeStrings,groupLines,detectTeacherHeader,headerScore,selectTeacherPage,findDayColumns,findTimeRows,detectedSchoolPeriods,parseClass,parseRoom,matrixMergedColumns};

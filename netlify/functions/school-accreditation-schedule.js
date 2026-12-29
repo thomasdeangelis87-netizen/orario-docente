@@ -1,3 +1,4 @@
+import {findSchoolAccreditation} from './_accreditation_attachment.js';
 import {currentUser,getJSON,setJSON,getBlob,setBlob,requireMember,json} from './_lib.js';
 
 const safeId=value=>String(value||'').trim().replace(/[^A-Z0-9._-]/gi,'');
@@ -24,11 +25,11 @@ export default async (req,context)=>{
     if(req.method==='GET'){
       const access=await requireMember(user,['admin','coordinator']);
       if(access.error)return access.error;
-      const accreditationId=safeId(access.school.accreditationId);
-      if(!accreditationId)return json(404,{error:'Nessun allegato di accreditamento disponibile.'});
-      const request=await getJSON(`accreditations/${accreditationId}`);
+      const request=await findSchoolAccreditation(access.school,getJSON);
+      if(!request)return json(404,{error:'Richiesta di accreditamento collegata alla scuola non trovata.'});
+      const accreditationId=request.id;
       const data=await getBlob(`accreditation-files/${accreditationId}`,{type:'arrayBuffer'});
-      if(!data)return json(404,{error:'Nessun allegato di accreditamento disponibile.'});
+      if(!data)return json(404,{error:'Il file originale non è presente nello storage dell’accreditamento.'});
       const meta=request?.scheduleAttachment||{};
       return new Response(data,{status:200,headers:{'content-type':meta.contentType||'application/octet-stream','content-disposition':`attachment; filename*=UTF-8''${encodeURIComponent(meta.name||'orario.pdf')}`,'x-file-name':encodeURIComponent(meta.name||'orario.pdf'),'cache-control':'no-store'}});
     }

@@ -1,6 +1,7 @@
 import {json,currentUser,getMembership,getJSON,setJSON,setMembership,normalizeCode,normalizeEmail,memberIdKey} from './_lib.js';
 import {inspectPreviousOwners,replaceOrphanedEmailRows} from './_join_school_core.js';
 import {requestAccountChange} from './_account_change.js';
+import {commercialKey,canUseCommercial} from './_school_commercial.js';
 
 export default async (req,context={}) => {
   let stage='identity';
@@ -18,6 +19,8 @@ export default async (req,context={}) => {
     const school=await getJSON(`schools/${code}`);
     if(!school||school.status!=='active') return json(404,{error:'Codice scuola non valido o scuola non ancora attiva'});
 
+    if(school.commercialManaged&&!canUseCommercial(school,await getJSON(commercialKey(code))))
+      return json(402,{error:'Abbonamento scuola non attivo. Contatta il referente.'});
     if(!user.id)return json(403,{error:'ID account non disponibile'});
     stage='membership';
     const prior=await getJSON(memberIdKey(user.id));

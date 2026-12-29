@@ -23,9 +23,14 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="/account-storage.js?v=16.10.0"></script>
-<script src="/schedule-file-type.js?v=16.10.0"></script>
-<script src="/school-upload-dispatcher.js?v=16.10.0"></script>
+<script src="/schedule-file-type.js?v=16.14.7"></script>
+<script src="/school-upload-dispatcher.js?v=16.14.7"></script>
 <script src="/school-update.js?v=16.10.0"></script>
+<script src="/school-teacher-match.js?v=16.14.6"></script>
+<script src="/school-excel-audit.js?v=16.14.4"></script>
+<script src="/school-personal-sheet.js?v=16.14.6"></script>
+<script src="/personal-slot-editor.js?v=16.14.7"></script>
+<script src="/school-document-import.js?v=16.14.7"></script>
 <script src="/school-hours-sync.js?v=16.10.19"></script>
 <script src="/school-permissions.js?v=16.10.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
@@ -66,10 +71,18 @@ button,input,select{font:inherit}.hidden{display:none!important}.app{max-width:1
 .next-activity{width:100%;margin:16px 0 0;padding:17px 20px;border:1px solid #bfd2e8;border-radius:20px;background:#fff;box-shadow:var(--shadow);color:var(--ink);text-align:left;cursor:pointer;display:grid;grid-template-columns:minmax(115px,.35fr) minmax(0,1fr) auto;gap:18px;align-items:center}.next-activity-kicker{display:block;color:#0b5cab;font-size:12px;font-weight:900;letter-spacing:.08em;margin-bottom:5px}.next-activity-date{font-weight:850;color:#52647b;line-height:1.35}.next-activity-title{font-size:21px;font-weight:900;line-height:1.2}.next-activity-meta{margin-top:4px;color:var(--muted);font-size:13px}.next-activity-arrow{font-size:28px;color:#0b5cab}.activities-card{padding:18px}.activities-toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 0}.activities-modes,.activities-nav{display:flex;gap:7px;flex-wrap:wrap}.activities-modes button,.activities-nav button{border:1px solid #cfe0f4;background:#fff;color:var(--navy);border-radius:999px;padding:8px 12px;font-weight:850;cursor:pointer}.activities-modes button.active{background:var(--navy);color:#fff;border-color:var(--navy)}.activities-period{font-size:20px;font-weight:900;text-align:center;margin:14px 0}.activity-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden}.activity-weekday{padding:9px 5px;background:#edf4fc;text-align:center;font-size:12px;font-weight:900}.activity-day{min-height:115px;padding:7px;border-top:1px solid var(--line);border-right:1px solid var(--line);background:#fff;overflow:hidden;cursor:pointer}.activity-day:nth-child(7n){border-right:0}.activity-day.outside{background:#f7f9fc;color:#9aa8b7}.activity-day.today .activity-day-number{background:var(--navy);color:#fff}.activity-day-number{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;font-size:13px;font-weight:900;margin-bottom:4px}.activity-pill{display:block;width:100%;border:0;border-radius:7px;background:#dceeff;color:#17395f;padding:5px 6px;margin:4px 0;text-align:left;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.activity-agenda{display:grid;gap:10px}.activity-row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;border:1px solid #dbe5f0;border-radius:14px;background:#fff}.activity-row-time{font-weight:900;color:#164f91}.activity-row h3{margin:0 0 4px;font-size:17px}.activity-row p{margin:0;color:var(--muted);font-size:13px;line-height:1.4}.activity-audience{display:inline-block;margin-top:6px;padding:4px 8px;border-radius:999px;background:#edf4fc;color:#315b89;font-size:11px;font-weight:800}.activity-empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #cbd7e4;border-radius:14px}.activity-admin-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.activity-admin-list{display:grid;gap:8px;margin-top:12px}.activity-admin-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid #dbe5f0;background:#fff;border-radius:12px;padding:11px}.choice-list{display:grid;gap:7px;max-height:190px;overflow:auto;border:1px solid #dbe5f0;border-radius:12px;padding:10px;background:#f8fbff}.choice-list label{display:flex;gap:8px;align-items:flex-start;font-size:13px}.activity-description{white-space:pre-wrap;line-height:1.55;color:#465a73}.activity-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.activity-detail-grid>div{padding:10px;border-radius:12px;background:#f4f8fd}.activity-detail-grid small{display:block;color:var(--muted);margin-bottom:3px}
 .circular-list{display:grid;gap:12px}.circular-item{padding:16px;border:1px solid #dbe5f0;border-radius:16px;background:#fff}.circular-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.circular-item h3{margin:0 0 6px;font-size:18px}.circular-number{display:inline-block;margin-right:7px;color:#164f91;font-weight:900}.circular-meta{color:var(--muted);font-size:13px;line-height:1.45}.circular-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.circular-file-note{padding:10px 12px;border:1px solid #dbe5f0;border-radius:11px;background:#f8fbff;margin-top:10px;font-size:13px}.calendar-link-fields{margin-top:10px;padding:12px;border:1px solid #cfe0f4;border-radius:12px;background:#f6fbff}.file-input{width:100%;padding:10px;border:1px solid #cbd7e4;border-radius:10px;background:#fff}
 @media(max-width:720px){.next-activity{grid-template-columns:1fr auto;gap:8px}.next-activity>div:first-child{grid-column:1/-1}.next-activity-title{font-size:18px}.activity-month{font-size:11px}.activity-weekday{padding:7px 2px}.activity-day{min-height:72px;padding:4px}.activity-day-number{width:23px;height:23px}.activity-pill{height:9px;padding:0;font-size:0;border-radius:999px}.activity-row{grid-template-columns:1fr auto}.activity-row-time{grid-column:1/-1}.activity-detail-grid{grid-template-columns:1fr}.activities-toolbar{align-items:stretch}.activities-toolbar>div{justify-content:center}.activities-period{font-size:17px}}
+.slot[data-key],.mobile-lesson[data-key]{cursor:pointer}
+.slot[data-key]:hover,.mobile-lesson[data-key]:hover{outline:2px solid #6b9ad2;outline-offset:-2px}
+.slot[data-key]:focus-visible,.mobile-lesson[data-key]:focus-visible{outline:3px solid #245ea8;outline-offset:-3px}
+.mobile-lesson .edit-hint,.slot .edit-hint{font-size:11px;color:#52647b;display:block;margin-top:3px}
+.mobile-lesson.is-empty .mobile-lesson-content{color:#65758a}
 </style>
 </head>
 <body>
-<div id="buildVersion" class="build-version">PR #21 · v16.14.0</div>
+<div id="commercialAccessNotice" hidden style="background:#fff4d6;color:#49380b;padding:12px;text-align:center">
+  Il servizio scuola richiede una licenza attiva. <a href="/scuole.html#abbonamento">Consulta lo stato e richiedi il rinnovo</a>
+</div>
+<div id="buildVersion" class="build-version">PR #21 · v16.14.2</div>
 <section id="bootView" class="auth-shell" role="status" aria-live="polite">
   <div class="auth-card"><div class="brand"><div class="brandmark">📅</div><strong>ORARIO DOCENTE</strong></div><p>Verifica accesso…</p></div>
 </section>
@@ -177,6 +190,7 @@ button,input,select{font:inherit}.hidden{display:none!important}.app{max-width:1
         </div>
         <select id="mobileDaySelect" class="mobile-day-select hidden" aria-label="Scegli il giorno"></select>
       </div>
+      <p class="admin-note">Seleziona qualsiasi casella, anche vuota, per modificare il tuo orario personale.</p>
       <div id="mobileTimetable" class="mobile-timetable" aria-live="polite"></div>
       <section class="card scroll desktop-week-card" style="margin-top:10px"><div class="grid" id="timetable"></div></section>
     </div>
@@ -221,7 +235,7 @@ button,input,select{font:inherit}.hidden{display:none!important}.app{max-width:1
             </div>
             <button class="btn primary" id="importMySchoolScheduleBtn">⬇️ Importa il mio orario dalla scuola</button>
           </div>
-          <div class="admin-note" style="margin-top:8px">Seleziona come compare il tuo nome nell’orario ufficiale della scuola. Verranno importate anche le ore in <strong>compresenza</strong> in cui il tuo nome compare insieme a un altro docente.</div>
+          <div class="admin-note" style="margin-top:8px">Seleziona il tuo nome per importare l’orario personale. Verranno importate anche le ore in <strong>compresenza</strong> in cui il tuo nome compare insieme a un altro docente.</div>
         </div>
       </div>
       <div class="school-summary"><div class="stat"><strong id="schoolTeachersCount">0</strong><span>docenti</span></div><div class="stat"><strong id="schoolClassesCount">0</strong><span>classi / attività</span></div><div class="stat"><strong id="schoolEntriesCount">0</strong><span>impegni</span></div></div>
@@ -260,7 +274,7 @@ button,input,select{font:inherit}.hidden{display:none!important}.app{max-width:1
 
   <section id="schoolPortalView" class="viewpage hidden" aria-label="Portale scuola">
     <div class="card" style="padding:18px">
-      <div id="schoolManagement" class="school-management"><h2 id="schoolManagementTitle">Amministrazione scuola</h2><div id="schoolManagementMeta" class="admin-note"></div><div id="schoolPortalCloudStatus" class="admin-note"></div><div class="auth-note">La Deploy Preview usa l’archivio condiviso della scuola: un nuovo caricamento sostituisce l’orario visibile ai docenti collegati, anche sul sito di produzione. Verifica prima l’orario esistente.</div><div class="school-file-row"><button class="btn soft" id="auditSchoolStorageBtn">🔎 Verifica orario nello storage scuola</button><span id="schoolStorageAuditInfo" class="admin-note"></span></div><div class="school-date"><label for="schoolValidFrom">In vigore dal</label><input id="schoolValidFrom" type="date"></div><div class="school-file-row"><button class="btn primary" id="schoolUploadBtn">📊 Carica orario completo</button><button class="btn" id="schoolHoursBtn">🕒 Impostazioni orari</button><input id="schoolFile" type="file" accept=".xlsx,.xls,.pdf"></div><h3>Docenti e classi nell'orario pubblicato</h3><div id="schoolPortalTeachers" class="school-list"></div><div id="schoolPortalClasses" class="school-list"></div><h3>Orario completo pubblicato</h3><div class="scroll"><table class="school-table"><thead><tr><th>Giorno</th><th>Ora</th><th>Docente</th><th>Materia</th><th>Classe / attività</th></tr></thead><tbody id="schoolPortalEntries"></tbody></table></div><h3>Docenti collegati</h3><div id="schoolMembersList" class="school-list"></div><h3>Richieste di collegamento</h3><div id="schoolRequestsList" class="school-list"></div><p class="admin-note">Codice rapido dell'istituto: <strong id="schoolManagementCode"></strong></p></div>
+      <div id="schoolManagement" class="school-management"><h2 id="schoolManagementTitle">Amministrazione scuola</h2><div id="schoolManagementMeta" class="admin-note"></div><div id="schoolPortalCloudStatus" class="admin-note"></div><div class="auth-note">La Deploy Preview usa l’archivio condiviso della scuola: un nuovo caricamento sostituisce l’orario visibile ai docenti collegati, anche sul sito di produzione. Verifica prima l’orario esistente.</div><div class="school-file-row"><button class="btn soft" id="auditSchoolStorageBtn">🔎 Verifica orario nello storage scuola</button><span id="schoolStorageAuditInfo" class="admin-note"></span></div><div class="school-date"><label for="schoolValidFrom">In vigore dal</label><input id="schoolValidFrom" type="date"></div><div class="school-file-row"><button class="btn soft" id="reviewAttachedScheduleBtn">🔎 Analizza allegato accreditamento</button></div><section id="schoolImportReview" class="hidden" style="margin:14px 0;padding:14px;border:1px solid #b9d2f5;border-radius:14px"><h3>Verifica estrazione</h3><p id="schoolImportReviewSummary"></p><label>Filtra docente <select id="schoolImportReviewTeacher"></select></label><div class="scroll"><table><thead><tr><th>Giorno</th><th>Ora</th><th>Docenti e compresenze</th><th>Materia</th><th>Classe / attività</th></tr></thead><tbody id="schoolImportReviewRows"></tbody></table></div><div class="school-file-row"><label id="schoolDocumentReviewWrap" class="hidden"><input type="checkbox" id="schoolDocumentReviewConfirm"> Ho verificato le caselle rispetto al documento originale</label><button class="btn primary" id="publishReviewedScheduleBtn">Pubblica orario verificato</button><button class="btn" id="cancelReviewedScheduleBtn">Chiudi verifica</button></div></section><div class="school-file-row"><button class="btn primary" id="schoolUploadBtn">📊 Carica orario completo</button><button class="btn" id="schoolHoursBtn">🕒 Impostazioni orari</button><input id="schoolFile" type="file" accept=".xlsx,.xls,.pdf,.docx,.png,.jpg,.jpeg,.webp"></div><h3>Docenti e classi nell'orario pubblicato</h3><div id="schoolPortalTeachers" class="school-list"></div><div id="schoolPortalClasses" class="school-list"></div><h3>Orario completo pubblicato</h3><div class="scroll"><table class="school-table"><thead><tr><th>Giorno</th><th>Ora</th><th>Docente</th><th>Materia</th><th>Classe / attività</th></tr></thead><tbody id="schoolPortalEntries"></tbody></table></div><h3>Docenti collegati</h3><div id="schoolMembersList" class="school-list"></div><h3>Richieste di collegamento</h3><div id="schoolRequestsList" class="school-list"></div><p class="admin-note">Codice rapido dell'istituto: <strong id="schoolManagementCode"></strong></p></div>
     </div>
     <div id="schoolAccessPanel" class="card"><h3>Gestione accessi</h3><p class="admin-note">Invita un account registrato, aggiorna il ruolo o revoca l'accesso senza eliminare la scuola.</p><div class="school-file-row"><input id="schoolAccessEmail" type="email" placeholder="Email account"><select id="schoolAccessRole"><option value="teacher">Docente</option><option value="coordinator">Referente orario</option><option value="admin">Amministratore scuola</option></select><button id="schoolAccessAssign" class="btn soft">Aggiungi / aggiorna</button></div><div id="schoolAccessStatus" class="admin-note"></div></div>
     <div id="schoolActivitiesAdmin" class="card activities-card hidden" style="margin-top:16px"><div class="activity-admin-head"><div><h2 style="margin:0">🗓️ Gestione piano attività</h2><p class="admin-note">Pubblica un impegno per tutti, per singoli docenti oppure per le classi selezionate.</p></div><button id="addSchoolActivityBtn" class="btn primary" type="button">+ Nuovo impegno</button></div><div id="schoolActivitiesAdminList" class="activity-admin-list"></div></div>
@@ -390,13 +404,19 @@ button,input,select{font:inherit}.hidden{display:none!important}.app{max-width:1
   <div class="modal-actions"><button class="btn" data-close="schoolHoursModal">Annulla</button><button class="btn primary" id="saveSchoolHoursBtn">Salva orari scuola</button></div>
 </div></div>
 
-<div class="modal" id="slotModal"><div class="modalbox">
-  <h3>Modifica ora</h3>
-  <div class="formgrid">
-    <div class="field"><label>Classe / attività</label><input id="slotSubject" placeholder="es. 3° A, D"></div>
-    <div class="field"><label>Orario</label><input id="slotTime" placeholder="08:25 – 09:26"></div>
+<div class="modal" id="slotModal" role="dialog" aria-modal="true" aria-labelledby="slotModalTitle"><div class="modalbox">
+  <h3 id="slotModalTitle">Modifica casella</h3>
+  <p>Le modifiche vengono salvate nel tuo orario personale.</p>
+  <form id="personalSlotForm"><div class="formgrid">
+    <div class="field"><label for="slotSubject">Classe / attività</label><input id="slotSubject" required placeholder="es. 3° A, D"></div>
+    <div class="field"><label for="slotTime">Orario</label><input id="slotTime" placeholder="08:25 – 09:26"></div>
+    <div class="field"><label for="slotSubjects">Materia</label><input id="slotSubjects" placeholder="es. Cucina"></div>
+    <div class="field"><label for="slotCoTeachers">Docenti in compresenza</label><input id="slotCoTeachers" placeholder="Nomi separati da ;"></div>
+    <div class="field"><label for="slotRoom">Aula</label><input id="slotRoom" placeholder="es. Laboratorio 2"></div>
+    <div class="field"><label for="slotNotes">Dettagli e note</label><textarea id="slotNotes" rows="3"></textarea></div>
   </div>
-  <div class="modal-actions"><button class="btn danger" id="clearSlotBtn">Svuota</button><button class="btn" data-close="slotModal">Annulla</button><button class="btn primary" id="saveSlotBtn">Salva</button></div>
+  <div class="modal-actions"><button type="button" class="btn danger" id="clearSlotBtn">Svuota</button><button type="button" class="btn" data-close="slotModal">Annulla</button><button type="submit" class="btn primary" id="saveSlotBtn">Salva</button></div>
+  </form>
 </div></div>
 <div class="modal" id="installModal"><div class="modalbox">
   <h3>Installa Orario Docente</h3>
@@ -453,7 +473,7 @@ function lessonDetailLines(info){
  const source=Array.isArray(info?.sourceLines)?info.sourceLines.map(cleanCell).filter(Boolean):[],out=source.slice(),sourceText=normText(source.join(' '));
  const subjects=Array.isArray(info?.subjects)?info.subjects.map(cleanCell).filter(Boolean):[];
  const coTeachers=Array.isArray(info?.coTeachers)?info.coTeachers.map(cleanCell).filter(Boolean):[];
- if(!source.length)subjects.forEach(subject=>out.push(`Materia: ${subject}`));
+ if(!source.length||info?.personalEdited)subjects.forEach(subject=>{if(!sourceText.includes(normText(subject)))out.push(`Materia: ${subject}`)});
  if(info?.room&&!sourceText.includes(normText(info.room)))out.push(`📍 Aula ${cleanCell(info.room)}`);
  const missingTeachers=coTeachers.filter(name=>!sourceText.includes(normText(name)));
  if(missingTeachers.length)out.push(`👥 Compresenza: ${missingTeachers.join(' + ')}`);
@@ -472,16 +492,26 @@ function defaultPersonalMobileDay(){
  for(let offset=0;offset<7;offset++){const day=(today+offset)%7;if(day<6&&personalDayHasLessons(day))return day}
  return today<6?today:0
 }
-function mobileLessonHtml(day,period,value){
+function mobileLessonHtml(day,period,value=[]){
  const info=value[2]&&typeof value[2]==='object'?value[2]:{};
  const time=value[1]||(state.meta.periodTimes&&state.meta.periodTimes[period])||(PERIOD_TIMES[day]&&PERIOD_TIMES[day][period])||'';
  const detailLines=lessonDetailLines(info),details=detailLines.map(line=>`<span>${esc(line)}</span>`);
- return `<div class="mobile-lesson ${cls(value[0])}"><div class="mobile-lesson-time"><strong>${period+1}ª ora</strong>${esc(time)}</div><div class="mobile-lesson-content"><div class="mobile-lesson-title ${subjectSizeClass(value[0])}">${esc(value[0])}</div>${details.length?`<div class="mobile-lesson-detail ${lessonDetailSizeClass(detailLines)}">${details.join('')}</div>`:''}</div></div>`
+ return `<div class="mobile-lesson ${value[0]?cls(value[0]):'is-empty'}" data-key="${day}-${period}"><div class="mobile-lesson-time"><strong>${period+1}ª ora</strong>${esc(time)}</div><div class="mobile-lesson-content"><div class="mobile-lesson-title ${subjectSizeClass(value[0])}">${esc(value[0]||'—')}</div>${details.length?`<div class="mobile-lesson-detail ${lessonDetailSizeClass(detailLines)}">${details.join('')}</div>`:''}<span class="edit-hint">${info.personalEdited?'✎ Modificata · Modifica':'✎ Modifica'}</span></div></div>`
 }
 function mobileDayCardHtml(day){
  let lessons='';
- for(let p=0;p<personalMaxPeriods();p++){const value=state.slots[`${day}-${p}`];if(value&&value[0])lessons+=mobileLessonHtml(day,p,value)}
- return `<section class="mobile-day-card"><div class="mobile-day-head">${esc(DAYS[day].name)}</div>${lessons||'<div class="mobile-day-empty">Nessuna lezione</div>'}</section>`
+ for(let p=0;p<personalMaxPeriods();p++)lessons+=mobileLessonHtml(day,p,state.slots[`${day}-${p}`]||[]);
+ return `<section class="mobile-day-card"><div class="mobile-day-head">${esc(DAYS[day].name)}</div>${lessons}</section>`
+}
+function bindPersonalSlots(root){
+ if(!root)return;
+ root.querySelectorAll('[data-key]').forEach(el=>{
+  const key=el.dataset.key,[d,p]=key.split('-').map(Number);
+  el.setAttribute('role','button');el.tabIndex=0;
+  el.setAttribute('aria-label',`Modifica ${DAYS[d].name}, ${p+1}ª ora, ${state.slots[key]?.[0]||'casella vuota'}`);
+  el.onclick=()=>openSlot(key);
+  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSlot(key)}};
+ });
 }
 function renderPersonalMobileSchedule(){
  const wrap=document.getElementById('personalScheduleContainer'),mobile=document.getElementById('mobileTimetable'),select=document.getElementById('mobileDaySelect');
@@ -492,6 +522,7 @@ function renderPersonalMobileSchedule(){
  wrap.classList.toggle('mobile-week-active',personalMobileMode==='week');
  document.querySelectorAll('[data-mobile-schedule-mode]').forEach(button=>button.classList.toggle('active',button.dataset.mobileScheduleMode===personalMobileMode));
  mobile.innerHTML=personalMobileMode==='day'?mobileDayCardHtml(personalMobileDay):DAYS.map((_,day)=>mobileDayCardHtml(day)).join('');
+ bindPersonalSlots(mobile);
 }
 function render({save=true}={}){
  syncTeacherMeta();
@@ -501,7 +532,7 @@ function render({save=true}={}){
  const sel=document.getElementById('teacherSelect'),mine='me';const existing=sel.value;sel.innerHTML='<option value="all">Tutti i docenti</option><option value="me">'+esc(fullName())+'</option>';sel.value=(existing==='all'?'all':'me');
  const g=timetable,detectedTimes=Array.isArray(state.meta.periodTimes)?state.meta.periodTimes.filter(Boolean):[],detectedRange=detectedTimes.length?`${detectedTimes[0].split(/\s*[–—-]\s*/)[0]} – ${detectedTimes[detectedTimes.length-1].split(/\s*[–—-]\s*/).slice(-1)[0]}`:'';let h='<div class="cell head">ORA</div>';DAYS.forEach(d=>h+=`<div class="cell head">${esc(d.name)}<br><small>(${esc(detectedRange||d.range)})</small></div>`);
  for(let p=0;p<personalMaxPeriods();p++){const detectedTime=state.meta.periodTimes&&state.meta.periodTimes[p]||'';h+=`<div class="cell period"><div>${p+1}ª ora${detectedTime?`<div class="time">${esc(detectedTime)}</div>`:''}</div></div>`;for(let d=0;d<6;d++){const key=`${d}-${p}`,v=state.slots[key];if(v&&v[0]){const info=v[2]&&typeof v[2]==='object'?v[2]:{},detailLines=lessonDetailLines(info);const detail=detailLines.length?`<div class="compresenza ${lessonDetailSizeClass(detailLines)}">${detailLines.map(line=>`<span class="materia">${esc(line)}</span>`).join('')}</div>`:'';h+=`<div class="cell slot ${cls(v[0])}" data-key="${key}"><div><div class="subject ${subjectSizeClass(v[0])}">${esc(v[0])}</div><div class="time">${esc(v[1]||'')}</div>${detail}</div></div>`}else h+=`<div class="cell slot" data-key="${key}"><div class="empty">—</div></div>`;}}
- g.innerHTML=h;g.querySelectorAll('.slot').forEach(el=>el.addEventListener('click',()=>openSlot(el.dataset.key)));renderPersonalMobileSchedule();localSave();if(save)scheduleCloudSave();
+ g.innerHTML=h;bindPersonalSlots(g);renderPersonalMobileSchedule();localSave();if(save)scheduleCloudSave();
 ;renderPersonalLegend()}
 function personalStorageKey(user=currentUser){return window.OrarioAccountStorage.personalStorageKey(user)}
 function localSave(){try{const key=personalStorageKey();if(key)localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
@@ -569,6 +600,7 @@ async function loadSchoolCloud({showError=false,saveProfile=true}={}){
     try{
       const data=await apiCall('school-schedule');
       if(currentUser?.id!==accountId)return false;
+      document.getElementById('commercialAccessNotice').hidden=true;
       schoolCloudReady=true;
       schoolCloudError='';
       const m=data.membership||{},sc=data.school||{};
@@ -604,6 +636,7 @@ async function loadSchoolCloud({showError=false,saveProfile=true}={}){
   schoolCloudVerified=false;schoolAuditStatus='unknown';
   const msg=String(lastError?.message||'Errore nel caricamento della scuola');
   schoolCloudError=msg;
+  document.getElementById('commercialAccessNotice').hidden=lastError?.status!==402;
   if(!/non collegato|not found|404/i.test(msg))console.warn('Cloud scuola:',msg);
   if(showError)alert(msg);
   renderSchool();
@@ -656,7 +689,16 @@ async function cloudSave(){
   }
 }
 function scheduleCloudSave(){clearTimeout(saveTimer);saveTimer=setTimeout(cloudSave,900)}
-function openSlot(key){activeKey=key;const period=Number(key.split('-')[1]),v=state.slots[key]||['',(state.meta.periodTimes&&state.meta.periodTimes[period])||''];slotSubject.value=v[0]||'';slotTime.value=v[1]||'';openModal('slotModal')}
+function openSlot(key){
+ activeKey=key;
+ const [day,period]=key.split('-').map(Number);
+ const defaultTime=(state.meta.periodTimes&&state.meta.periodTimes[period])||'';
+ const values=window.OrarioPersonalSlotEditor.values(state.slots[key]||[],defaultTime);
+ document.getElementById('slotModalTitle').textContent=`Modifica · ${DAYS[day].name}, ${period+1}ª ora`;
+ slotSubject.value=values.activity;slotTime.value=values.time;
+ slotSubjects.value=values.subjects;slotCoTeachers.value=values.coTeachers;slotRoom.value=values.room;slotNotes.value=values.notes;
+ openModal('slotModal');slotSubject.focus();
+}
 function showAuth(){bootView.classList.add('hidden');authView.classList.remove('hidden');appView.classList.add('hidden')}
 function showApp(){bootView.classList.add('hidden');authView.classList.add('hidden');appView.classList.remove('hidden')}
 function showLoading(){bootView.classList.remove('hidden');authView.classList.add('hidden');appView.classList.add('hidden')}
@@ -939,23 +981,90 @@ function parseClassSheets(wb,fileName){
  if(!classCells.length)return null;
  const entries=classCells.filter(x=>x.teacher).map(x=>({teacher:x.teacher,subject:x.subject,day:x.day,period:x.period,time:x.time,activity:x.className,sourceLines:x.subject?[x.subject]:[]}));const tm=new Map();entries.forEach(e=>{const k=normText(e.teacher);if(!tm.has(k))tm.set(k,{name:e.teacher,subject:e.subject})});const detected=Math.min(MAX_PERIODS,Math.max(1,...classCells.map(x=>x.period)));return{source:`${fileName} · ${teacherSheet.name} + ${subjectSheet.name}`,loadedAt:new Date().toLocaleString('it-IT'),teachers:[...tm.values()],entries,classCells,maxPeriods:Math.max(6,detected)};
 }
-async function importWholeSchoolPdf(file){
-  const pages=await readIndexEducationPdf(file,text=>{schoolUploadBtn.textContent=text});
-  const {parseIndexEducationSchoolPages,parseTeacherMatrixSchoolPages}=await import('/pdf-layout-parser.js');
-  let parsed,format='Index Education';
-  try{parsed=parseIndexEducationSchoolPages(pages,{maxPeriods:MAX_PERIODS})}
-  catch(indexError){
-    if(!/intestazioni dei docenti/i.test(String(indexError?.message||'')))throw indexError;
-    parsed=parseTeacherMatrixSchoolPages(pages,{maxPeriods:MAX_PERIODS});format='matrice docenti';
+async function schoolOcrWorker(onProgress=()=>{}){
+ if(!window.Tesseract)throw new Error('Riconoscimento immagini non disponibile. Controlla la connessione.');
+ return Tesseract.createWorker('ita+eng',1,{logger:m=>{if(m.status==='recognizing text')onProgress(Math.round((m.progress||0)*100))}});
+}
+async function parseSchoolDocumentPages(pages){
+ const {parseAllSchoolPdfPages}=await import('/pdf-layout-parser.js?v=16.14.7');
+ const docs=window.OrarioSchoolDocuments,parts=[],rest=[];
+ for(const page of pages){
+  const grid=docs.classGridFromPage(page,window.OrarioPersonalSheet.classKey,'Griglia documento');
+  if(grid)parts.push(grid);else rest.push(page);
+ }
+ let other={entries:[],teachers:[],classCells:[],failures:[],unrecognizedPages:[],periodTimes:{},maxPeriods:0};
+ if(rest.length){
+  try{other=parseAllSchoolPdfPages(rest,{maxPeriods:MAX_PERIODS})}
+  catch(e){
+   if(!parts.length)throw e;
+   other.unrecognizedPages=rest.filter(p=>!p.items.length||p.items.some(i=>/LUNED|MARTED|MERCOLED|DOCENTE/i.test(i.str))).map(p=>p.number);
   }
-  return{...parsed,importFormat:'pdf',source:`${file.name} · PDF ${format} (${parsed.pagesAnalyzed} pagine analizzate)`,loadedAt:new Date().toLocaleString('it-IT')};
+ }
+ const parsed={...other,entries:[...other.entries,...parts.flatMap(p=>p.entries)],classCells:[...other.classCells,...parts.flatMap(p=>p.classCells)],maxPeriods:Math.max(other.maxPeriods||1,...parts.map(p=>p.maxPeriods)),pagesAnalyzed:pages.length};
+ if(!parsed.entries.length)throw new Error('Non riconosco una griglia di orario. Usa un documento più nitido o un Excel.');
+ return window.OrarioSchoolTeacherMatch.canonicalizeSchedule(parsed);
+}
+async function importWholeSchoolPdf(file){
+ const pages=await readIndexEducationPdf(file,text=>{schoolUploadBtn.textContent=text});
+ const parsed=await parseSchoolDocumentPages(pages);
+ const warnings=[];
+ if(parsed.failures.length)warnings.push(`Pagine con errori di estrazione · ${parsed.failures.map(f=>f.pageNumber).join(', ')}.`);
+ if(parsed.unrecognizedPages.length)warnings.push(`Pagine di orario non riconosciute · ${parsed.unrecognizedPages.join(', ')}.`);
+ return {...parsed,blockingImportWarnings:warnings,reviewRequired:pages.some(p=>p.ocr),importFormat:'pdf',source:`${file.name} · PDF (${pages.length} pagine esaminate)`,loadedAt:new Date().toLocaleString('it-IT')};
+}
+function parseSchoolSheets(sheets,fileName,wb=null){
+ let base=window.OrarioPersonalSheet.flexibleClassSheets(sheets,fileName,MAX_PERIODS)||(wb?parseClassSheets(wb,fileName):null);
+ if(!base){
+  const personalLayouts=sheets.filter(s=>window.OrarioPersonalSheet.personalSheet(s));
+  if(personalLayouts.length)base={source:fileName+' · '+personalLayouts.map(s=>s.name).join(' + '),teachers:[],entries:[],classCells:[],maxPeriods:6};
+  else{
+   for(const sheet of sheets){
+    try{const parsed=parseWholeSchoolRows(sheet.rows,fileName+' · '+sheet.name);if(!base||parsed.entries.length>base.entries.length)base=parsed}catch(e){}
+   }
+   if(base)base.classCells=[];
+  }
+ }
+ if(!base)throw new Error('Non riconosco l’orario completo nelle tabelle del documento.');
+ const result=window.OrarioPersonalSheet.supplementPersonalClasses(sheets,base);
+ if(!result.entries.length)throw new Error('Non trovo impegni nei fogli docenti.');
+ return {...result,reviewRequired:!!base.inferredTeacherGrid,maxPeriods:Math.max(base.maxPeriods||6,...result.entries.map(e=>Number(e.period)||0))};
 }
 async function importWholeSchoolExcel(file){
- const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const paired=parseClassSheets(wb,file.name);if(paired)return paired;let best=null;for(const name of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''});try{const parsed=parseWholeSchoolRows(rows,file.name+' · '+name);if(!best||parsed.entries.length>best.entries.length)best=parsed}catch(e){}}if(!best)throw new Error('Non riesco a riconoscere l’orario completo in questo Excel.');best.classCells=[];return best
+ const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+ const sheets=wb.SheetNames.map(name=>({name,rows:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''})}));
+ return parseSchoolSheets(sheets,file.name,wb);
 }
-async function dispatchSchoolScheduleFile(file){return window.OrarioSchoolUploadDispatcher.dispatchSchoolScheduleUpload(file,{pdf:importWholeSchoolPdf,excel:importWholeSchoolExcel},window.OrarioScheduleFileType.detectScheduleFileKind)}
+async function importWholeSchoolWord(file){
+ const docs=window.OrarioSchoolDocuments,xml=await docs.readDocxXml(await file.arrayBuffer()),sheets=docs.wordTablesToSheets(xml);
+ if(!sheets.length)throw new Error('Il documento Word non contiene tabelle leggibili. Salva l’orario come tabella .docx.');
+ return {...parseSchoolSheets(sheets,file.name),reviewRequired:true,source:file.name+' · tabelle Word'};
+}
+async function importWholeSchoolImage(file){
+ const page=await readSchoolImage(file,text=>{schoolUploadBtn.textContent=text});
+ const parsed=await parseSchoolDocumentPages([page]);
+ if(parsed.failures.length||parsed.unrecognizedPages.length)throw new Error('La foto non consente di distinguere tutte le caselle. Prova un’immagine più nitida.');
+ return {...parsed,reviewRequired:true,importFormat:'image',source:file.name+' · riconoscimento immagine',loadedAt:new Date().toLocaleString('it-IT')};
+}
+async function readSchoolImage(file,onProgress=()=>{}){
+ if(!window.Tesseract)throw new Error('Riconoscimento immagini non disponibile.');
+ const image=typeof createImageBitmap==='function'?await createImageBitmap(file):await loadSchoolImageElement(file);
+ let worker;
+ try{
+  const scale=Math.min(1,4500/Math.max(image.width,image.height),Math.sqrt(14000000/(image.width*image.height)));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+  canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+  worker=await schoolOcrWorker(p=>onProgress('Lettura immagine · '+p+'%'));
+  return await window.OrarioSchoolDocuments.recognizeCanvas(canvas,worker,1,canvas.width/900);
+ }finally{image.close?.();if(worker)await worker.terminate()}
+}
+async function loadSchoolImageElement(file){
+ const url=URL.createObjectURL(file);
+ try{return await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Immagine non leggibile.'));img.src=url})}
+ finally{URL.revokeObjectURL(url)}
+}
+async function dispatchSchoolScheduleFile(file){return window.OrarioSchoolUploadDispatcher.dispatchSchoolScheduleUpload(file,{pdf:importWholeSchoolPdf,excel:importWholeSchoolExcel,word:importWholeSchoolWord,image:importWholeSchoolImage},window.OrarioScheduleFileType.detectScheduleFileKind)}
 function schoolClasses(){const set=new Map();const src=(schoolData.classCells&&schoolData.classCells.length)?schoolData.classCells.map(x=>x.className):schoolData.entries.map(e=>e.activity);src.forEach(a=>{a=cleanCell(a);if(!a||/^D$/i.test(a)||/^LIBERO$/i.test(a))return;const k=canonicalActivity(a);if(!set.has(k))set.set(k,a)});return [...set.values()].sort((a,b)=>a.localeCompare(b,'it',{numeric:true}))}
-function myClasses(){const set=new Map();Object.values(state.slots||{}).forEach(v=>{const a=cleanCell(v&&v[0]);if(!a||/^D$/i.test(a))return;const k=canonicalActivity(a);if(!set.has(k))set.set(k,a)});return [...set.values()]}
+function myClasses(){const set=new Map();Object.values(state.slots||{}).forEach(v=>{const parts=(v?.[2]?.activities||[v&&v[0]]).flatMap(a=>String(a||'').split(' / '));for(const part of parts){const a=cleanCell(part);if(!a||/^D$/i.test(a))continue;const k=canonicalActivity(a);if(!set.has(k))set.set(k,a)}});return [...set.values()]}
 function renderPersonalLegend(){
   const el=document.getElementById('personalLegend');
   if(!el)return;
@@ -997,63 +1106,39 @@ function renderPersonalLegend(){
 
   el.innerHTML=html;
 }
-function sameClass(a,b){const A=canonicalActivity(a),B=canonicalActivity(b);return A===B||A.includes(B)||B.includes(A)}
-function refreshSchoolFilters(){const t=schoolTeacherFilter.value,c=schoolClassFilter.value;schoolTeacherFilter.innerHTML='<option value="">Tutti i docenti</option>'+schoolData.teachers.slice().sort((a,b)=>a.name.localeCompare(b.name,'it')).map(x=>`<option>${esc(x.name)}</option>`).join('');schoolClassFilter.innerHTML='<option value="">Tutte le classi</option>'+schoolClasses().map(x=>`<option>${esc(x)}</option>`).join('');if([...schoolTeacherFilter.options].some(o=>o.value===t))schoolTeacherFilter.value=t;if([...schoolClassFilter.options].some(o=>o.value===c))schoolClassFilter.value=c}
-function renderClassSchedule(el,className){if(!el)return;let h='<div class="cs csh">ORA</div>';DAYS.forEach(d=>h+=`<div class="cs csh">${esc(d.name)}</div>`);for(let p=1;p<=schoolMaxPeriods();p++){h+=`<div class="cs csp">${p}ª ora</div>`;for(let d=0;d<6;d++){const cell=(schoolData.classCells||[]).find(x=>sameClass(x.className,className)&&x.day===d&&x.period===p);if(cell)h+=`<div class="cs csc"><strong>${esc(cell.subject||'—')}</strong><small>${esc(cell.teacher||'—')}</small><small>(${esc(schoolTime(d,p-1))})</small></div>`;else h+='<div class="cs csc"><span class="empty">—</span></div>'}const anyPause=DAYS.some((_,d)=>breaksAfterPeriod(d,p).length);if(anyPause){h+='<div class="cs csp pause-label">PAUSA</div>';for(let d=0;d<6;d++){const bs=breaksAfterPeriod(d,p);h+=bs.length?`<div class="cs csc pause-cell"><small>${bs.map(b=>`Pausa ${esc(b.start)}–${esc(b.end)}`).join('<br>')}</small></div>`:'<div class="cs csc pause-cell"><small>—</small></div>'}}}el.innerHTML=h}
+function sameClass(a,b){const A=window.OrarioPersonalSheet.classKey(a),B=window.OrarioPersonalSheet.classKey(b);return A&&B?A===B:!!canonicalActivity(a)&&canonicalActivity(a)===canonicalActivity(b)}
+function refreshSchoolFilters(){const t=schoolTeacherFilter.value,c=schoolClassFilter.value;schoolTeacherFilter.innerHTML='<option value="">Tutti i docenti</option>'+schoolTeacherNames().slice().sort((a,b)=>a.localeCompare(b,'it')).map(name=>`<option>${esc(name)}</option>`).join('');schoolClassFilter.innerHTML='<option value="">Tutte le classi</option>'+schoolClasses().map(x=>`<option>${esc(x)}</option>`).join('');if([...schoolTeacherFilter.options].some(o=>o.value===t))schoolTeacherFilter.value=t;if([...schoolClassFilter.options].some(o=>o.value===c))schoolClassFilter.value=c}
+function renderClassSchedule(el,className){
+ if(!el)return;
+ let h='<div class="cs csh">ORA</div>';DAYS.forEach(d=>h+=`<div class="cs csh">${esc(d.name)}</div>`);
+ const match=window.OrarioSchoolTeacherMatch;
+ for(let p=1;p<=schoolMaxPeriods();p++){
+  h+=`<div class="cs csp">${p}ª ora</div>`;
+  for(let d=0;d<6;d++){
+   const cells=(schoolData.classCells||[]).filter(x=>sameClass(x.className,className)&&x.day===d&&x.period===p);
+   const entries=(schoolData.entries||[]).filter(x=>sameClass(x.activity||'',className)&&x.day===d&&x.period===p);
+   const all=[...cells,...entries],names=[...new Set(all.flatMap(match.namesForEntry))],subjects=[...new Set(all.map(x=>cleanCell(x.subject)).filter(Boolean))];
+   if(all.length)h+=`<div class="cs csc"><strong>${esc(subjects.join(' / ')||'—')}</strong><small>${esc(names.join(' + ')||'—')}</small><small>(${esc(schoolTime(d,p-1))})</small></div>`;
+   else h+='<div class="cs csc"><span class="empty">—</span></div>';
+  }
+  if(DAYS.some((_,d)=>breaksAfterPeriod(d,p).length)){
+   h+='<div class="cs csp pause-label">PAUSA</div>';
+   for(let d=0;d<6;d++){const bs=breaksAfterPeriod(d,p);h+=bs.length?`<div class="cs csc pause-cell"><small>${bs.map(b=>`Pausa ${esc(b.start)}–${esc(b.end)}`).join('<br>')}</small></div>`:'<div class="cs csc pause-cell"><small>—</small></div>'}
+  }
+ }
+ el.innerHTML=h;
+}
 
 function schoolTeacherNames(){
-  return (schoolData.teachers||[])
-    .map(t=>typeof t==='string'?t:(t&&t.name)||'')
-    .map(cleanCell)
-    .filter(Boolean);
+  return window.OrarioSchoolTeacherMatch.teacherNames(schoolData.teachers,schoolData.entries);
 }
 function schoolTeacherMatch(){
-  const teachers=schoolTeacherNames();
-  if(!teachers.length)return '';
-
-  // A manual/previous association wins and survives future logins.
-  const saved=cleanCell(state.meta.schoolTeacherName||'');
-  if(saved){
-    const exactSaved=teachers.find(t=>normText(t)===normText(saved));
-    if(exactSaved)return exactSaved;
-  }
-
-  const first=normText(state.meta.firstName||'');
-  const last=normText(state.meta.lastName||'');
-  const teacherField=normText(state.meta.teacher||'');
-  const full=normText([state.meta.firstName||'',state.meta.lastName||''].filter(Boolean).join(' '));
-
-  const variants=new Set([
-    full,
-    teacherField,
-    last&&first?`${last} ${first}`:'',
-    last&&first?`${last} ${first.charAt(0)}.`:'',
-    last&&first?`${last} ${first.charAt(0)}`:'',
-    first&&last?`${first} ${last}`:''
-  ].filter(Boolean));
-
-  let hit=teachers.find(t=>variants.has(normText(t)));
-  if(hit)return hit;
-
-  // Handles labels such as "AMABILE R." for profile "Roberto Amabile".
-  if(last){
-    const initial=first ? first.charAt(0) : '';
-    const candidates=teachers.filter(t=>{
-      const n=normText(t);
-      const surnameOk = n===last || n.startsWith(last+' ') || n.endsWith(' '+last) || n.includes(last+' ');
-      if(!surnameOk)return false;
-      if(!initial)return true;
-      return n===`${last} ${initial}.` || n===`${last} ${initial}` || n.includes(` ${initial}.`) || n.includes(` ${initial} `);
-    });
-    if(candidates.length===1)return candidates[0];
-
-    const surnameOnly=teachers.filter(t=>{
-      const n=normText(t);
-      return n===last || n.startsWith(last+' ') || n.endsWith(' '+last) || n.includes(last+' ');
-    });
-    if(surnameOnly.length===1)return surnameOnly[0];
-  }
-  return '';
+ const teachers=schoolTeacherNames(),saved=cleanCell(state.meta.schoolTeacherName||'');
+ const existing=saved&&teachers.find(t=>normText(t)===normText(saved));
+ if(existing)return existing;
+ return window.OrarioSchoolTeacherMatch.resolveProfileTeacher(teachers,{
+  firstName:state.meta.firstName,lastName:state.meta.lastName,fullName:fullName()
+ });
 }
 function splitTeacherLabel(label){
   return String(label||'')
@@ -1085,8 +1170,9 @@ function teacherLabelContains(label,officialName){
   return new RegExp(`(^|\\s|\\+|\\/|&|;)${escaped}(?=$|\\s|\\+|\\/|&|;)`,'i').test(whole);
 }
 function schoolTeacherEntries(name){
-  return (schoolData.entries||[]).filter(e=>teacherLabelContains(e.teacher,name));
+  return window.OrarioSchoolTeacherMatch.teacherEntries(schoolData.entries,name);
 }
+let schoolAutoImportAttempt='';
 function renderSchoolPersonalImport(){
   const box=document.getElementById('schoolPersonalImport');
   const select=document.getElementById('schoolOfficialTeacherSelect');
@@ -1111,9 +1197,19 @@ function renderSchoolPersonalImport(){
     text.innerHTML=`Docente associato: <strong>${esc(real)}</strong> · ${entries.length} impegni trovati.`;
   }else{
     select.value='';
-    text.textContent='Orario scuola disponibile. Seleziona una sola volta come compare il tuo nome nell’orario ufficiale.';
+    text.textContent='Seleziona il tuo nome nell’orario ufficiale per importare gli impegni nel tuo orario personale.';
   }
   importMySchoolScheduleBtn.disabled=!teachers.length;
+  if(auto&&!state.meta.schoolTeacherName&&!Object.keys(state.slots||{}).length&&schoolTeacherEntries(auto).length){
+    const attempt=[currentUser?.id,state.meta.schoolCode,auto].join('|');
+    if(currentUser?.id&&schoolAutoImportAttempt!==attempt){
+      schoolAutoImportAttempt=attempt;
+      queueMicrotask(()=>{
+        if(currentUser?.id&&schoolCloudVerified&&[currentUser.id,state.meta.schoolCode,auto].join('|')===attempt&&!state.meta.schoolTeacherName&&!Object.keys(state.slots||{}).length)
+          importMySchoolSchedule().catch(e=>console.error('Importazione automatica orario',e));
+      });
+    }
+  }
 }
 async function importMySchoolSchedule(){
   if(!schoolCloudVerified){alert('L’orario condiviso della scuola non è verificato nel cloud. Riprova la sincronizzazione.');return}
@@ -1128,7 +1224,7 @@ async function importMySchoolSchedule(){
     alert('Il docente è presente nell’elenco, ma non risultano impegni associati.');
     return;
   }
-  if(Object.keys(state.slots||{}).length && !confirm(`Trovati ${entries.length} impegni per ${teacher}. Vuoi sostituire il tuo orario personale attuale?`))return;
+  if(Object.keys(state.slots||{}).length && !confirm(`Trovati ${entries.length} impegni per ${teacher}. Vuoi sostituire il tuo orario personale attuale, comprese le modifiche manuali?`))return;
 
   state.meta.schoolTeacherName=teacher;
   state.meta.schoolScheduleVersion=schoolData.version||(schoolData.entries?.length?1:0);
@@ -1136,40 +1232,7 @@ async function importMySchoolSchedule(){
   state.meta.schoolScheduleFingerprint=window.OrarioSchoolUpdate.fingerprint(entries);
   state.meta.schoolScheduleUpdatedAt=schoolData.cloudUpdatedAt||'';
   if(schoolData.validFrom){const date=/^\d{4}-\d\d-\d\d$/.test(schoolData.validFrom)?new Date(schoolData.validFrom+'T12:00:00').toLocaleDateString('it-IT'):schoolData.validFrom;state.meta.validFrom=date;state.meta.validFromSource='school'}
-  const slots={}; let maxP=6;
-  entries.forEach(e=>{
-    const d=Number(e.day), p=Number(e.period)-1;
-    if(d>=0&&d<6&&p>=0&&p<MAX_PERIODS){
-      const key=`${d}-${p}`;
-      const activity=cleanCell(e.activity||e.subject||'D');
-      const companions=[...coTeachersFromLabel(e.teacher,teacher),...(Array.isArray(e.coTeachers)?e.coTeachers:[])]
-        .map(cleanCell).filter(name=>name&&normText(name)!==normText(teacher))
-        .filter((name,index,list)=>list.findIndex(other=>normText(other)===normText(name))===index);
-      const subject=cleanCell(e.subject||'');
-      const sourceLines=(Array.isArray(e.sourceLines)?e.sourceLines:[]).map(cleanCell).filter(Boolean);
-
-      if(!slots[key]){
-        slots[key]=[activity,schoolTime(d,p),{coTeachers:[],subjects:[],teacherLabels:[],sourceLines:[]}];
-      }else if(slots[key][0]!==activity && !slots[key][0].split(' / ').some(x=>canonicalActivity(x)===canonicalActivity(activity))){
-        slots[key][0]=slots[key][0]+' / '+activity;
-      }
-
-      const info=slots[key][2]||(slots[key][2]={coTeachers:[],subjects:[],teacherLabels:[],sourceLines:[]});
-      if(!Array.isArray(info.sourceLines))info.sourceLines=[];
-      if(sourceLines.length){const incoming=sourceLines.map(normText).join('\u001f'),existing=info.sourceLines.map(normText).join('\u001f');if(!existing||existing!==incoming)info.sourceLines.push(...sourceLines)}
-      companions.forEach(name=>{
-        if(!info.coTeachers.some(x=>normText(x)===normText(name)))info.coTeachers.push(name);
-      });
-      if(companions.length && subject && !info.subjects.some(x=>normText(x)===normText(subject))){
-        info.subjects.push(subject);
-      }
-      if(companions.length && e.teacher && !info.teacherLabels.includes(e.teacher)){
-        info.teacherLabels.push(e.teacher);
-      }
-
-      maxP=Math.max(maxP,p+1);
-    }
-  });
+  const {slots,maxP}=window.OrarioSchoolTeacherMatch.personalSlotsFromEntries(entries,teacher,(e)=>schoolTime(e.day,e.period-1),MAX_PERIODS);
   state.slots=slots;
   state.meta.maxPeriods=Math.min(MAX_PERIODS,maxP);
   window.OrarioSchoolHoursSync.apply(state,schoolData);
@@ -1199,7 +1262,7 @@ function renderSchoolUpdateNotice(){
  boxes.forEach(box=>box.classList.remove('hidden'));
 }
 function renderMyClasses(){const classes=myClasses();if(!activeMyClass||!classes.some(c=>sameClass(c,activeMyClass)))activeMyClass=classes[0]||'';myClassChips.innerHTML=classes.map(c=>`<button class="classchip ${sameClass(c,activeMyClass)?'active':''}" data-myclass="${esc(c)}">${esc(c)}</button>`).join('');myClassChips.querySelectorAll('[data-myclass]').forEach(b=>b.onclick=()=>{activeMyClass=b.dataset.myclass;renderMyClasses()});renderClassSchedule(myClassSchedule,activeMyClass);myClassesEmpty.classList.toggle('hidden',schoolData.entries.length>0)}
-function renderSchool(){refreshSchoolFilters();linkedSchoolName.value=state.meta.school||'';schoolCodeInput.value=state.meta.schoolCode||'';schoolRoleInput.value=state.meta.schoolRole||'teacher';const roleNames={teacher:'Docente',coordinator:'Referente orario',admin:'Amministratore scuola'};schoolRoleBadge.textContent=roleNames[state.meta.schoolRole||'teacher'];schoolConnectionInfo.innerHTML=state.meta.schoolCode?`Collegato a <strong>${esc(state.meta.school||'scuola')}</strong> · codice <span class="school-code">${esc(state.meta.schoolCode)}</span>`:'Nessuna scuola collegata tramite codice.';schoolTeachersCount.textContent=schoolData.teachers.length;schoolClassesCount.textContent=schoolClasses().length;schoolEntriesCount.textContent=schoolData.entries.length;schoolSourceInfo.textContent=schoolCloudError?'Sincronizzazione cloud non riuscita: '+schoolCloudError:!schoolCloudVerified&&schoolData.entries.length?'Copia locale non verificata nello storage della scuola. Non usarla come orario ufficiale.':schoolData.source?`Orario condiviso: ${schoolData.source} · ${schoolData.loadedAt}${schoolData.cloudUpdatedAt?' · cloud '+new Date(schoolData.cloudUpdatedAt).toLocaleString('it-IT'):''}`:(schoolCloudReady?'Scuola collegata, ma nessun orario generale è attualmente pubblicato. L’amministratore della scuola deve caricare e pubblicare l’Excel ufficiale.':'Nessun orario scuola caricato.');schoolRoleInput.disabled=true;const linked=!!(schoolCloudReady&&state.meta.schoolCode);connectSchoolBtn.disabled=linked;connectSchoolBtn.textContent=linked?'✓ Scuola collegata':'Collega scuola';linkedSchoolName.readOnly=linked;schoolCodeInput.readOnly=linked;schoolUploadBtn.disabled=!window.OrarioSchoolPermissions.canManageSchool(state.meta.schoolRole);schoolHoursBtn.disabled=!(linked&&schoolCloudVerified&&schoolData.entries.length&&['admin','coordinator'].includes(state.meta.schoolRole||''));renderSchoolPersonalImport();renderSchoolUpdateNotice();const q=normText(schoolSearch.value),tf=schoolTeacherFilter.value,cf=schoolClassFilter.value,df=schoolDayFilter.value;schoolModeClass.classList.toggle('active',schoolMode==='class');schoolModeTeacher.classList.toggle('active',schoolMode==='teacher');schoolClassScheduleWrap.classList.toggle('hidden',schoolMode!=='class'||!cf);const table=schoolTableBody.closest('.scroll');table.classList.toggle('hidden',schoolMode==='class'&&!!cf);if(schoolMode==='class'&&cf){renderClassSchedule(schoolClassSchedule,cf)}else{let rows=schoolData.entries.filter(e=>(!tf||e.teacher===tf)&&(!cf||sameClass(e.activity,cf))&&(!df||dayLabel(e.day)===df)&&(!q||normText(e.teacher+' '+e.subject+' '+e.activity).includes(q)));rows.sort((a,b)=>a.day-b.day||a.period-b.period||a.teacher.localeCompare(b.teacher,'it'));schoolTableBody.innerHTML=rows.slice(0,1000).map(e=>`<tr><td>${esc(dayLabel(e.day))}</td><td>${e.period}ª<br><small>${esc(schoolTime(e.day,e.period-1))}</small></td><td><strong>${esc(e.teacher)}</strong></td><td>${esc(e.subject||'—')}</td><td><span class="chip">${esc(e.activity)}</span></td></tr>`).join('');if(schoolData.entries.length&&!rows.length)schoolTableBody.innerHTML='<tr><td colspan="5" class="school-empty">Nessun risultato con questi filtri.</td></tr>'}schoolEmpty.classList.toggle('hidden',schoolData.entries.length>0)}
+function renderSchool(){refreshSchoolFilters();linkedSchoolName.value=state.meta.school||'';schoolCodeInput.value=state.meta.schoolCode||'';schoolRoleInput.value=state.meta.schoolRole||'teacher';const roleNames={teacher:'Docente',coordinator:'Referente orario',admin:'Amministratore scuola'};schoolRoleBadge.textContent=roleNames[state.meta.schoolRole||'teacher'];schoolConnectionInfo.innerHTML=state.meta.schoolCode?`Collegato a <strong>${esc(state.meta.school||'scuola')}</strong> · codice <span class="school-code">${esc(state.meta.schoolCode)}</span>`:'Nessuna scuola collegata tramite codice.';schoolTeachersCount.textContent=schoolData.teachers.length;schoolClassesCount.textContent=schoolClasses().length;schoolEntriesCount.textContent=schoolData.entries.length;schoolSourceInfo.textContent=schoolCloudError?'Sincronizzazione cloud non riuscita: '+schoolCloudError:!schoolCloudVerified&&schoolData.entries.length?'Copia locale non verificata nello storage della scuola. Non usarla come orario ufficiale.':schoolData.source?`Orario condiviso: ${schoolData.source} · ${schoolData.loadedAt}${schoolData.cloudUpdatedAt?' · cloud '+new Date(schoolData.cloudUpdatedAt).toLocaleString('it-IT'):''}`:(schoolCloudReady?'Scuola collegata, ma nessun orario generale è attualmente pubblicato. L’amministratore della scuola deve caricare e pubblicare l’Excel ufficiale.':'Nessun orario scuola caricato.');schoolRoleInput.disabled=true;const linked=!!(schoolCloudReady&&state.meta.schoolCode);connectSchoolBtn.disabled=linked;connectSchoolBtn.textContent=linked?'✓ Scuola collegata':'Collega scuola';linkedSchoolName.readOnly=linked;schoolCodeInput.readOnly=linked;schoolUploadBtn.disabled=!window.OrarioSchoolPermissions.canManageSchool(state.meta.schoolRole);schoolHoursBtn.disabled=!(linked&&schoolCloudVerified&&schoolData.entries.length&&['admin','coordinator'].includes(state.meta.schoolRole||''));renderSchoolPersonalImport();renderSchoolUpdateNotice();const q=normText(schoolSearch.value),tf=schoolTeacherFilter.value,cf=schoolClassFilter.value,df=schoolDayFilter.value;schoolModeClass.classList.toggle('active',schoolMode==='class');schoolModeTeacher.classList.toggle('active',schoolMode==='teacher');schoolClassScheduleWrap.classList.toggle('hidden',schoolMode!=='class'||!cf);const table=schoolTableBody.closest('.scroll');table.classList.toggle('hidden',schoolMode==='class'&&!!cf);if(schoolMode==='class'&&cf){renderClassSchedule(schoolClassSchedule,cf)}else{let rows=schoolData.entries.filter(e=>(!tf||window.OrarioSchoolTeacherMatch.teacherEntries([e],tf).length>0)&&(!cf||sameClass(e.activity,cf))&&(!df||dayLabel(e.day)===df)&&(!q||normText(e.teacher+' '+e.subject+' '+e.activity).includes(q)));rows.sort((a,b)=>a.day-b.day||a.period-b.period||a.teacher.localeCompare(b.teacher,'it'));schoolTableBody.innerHTML=rows.slice(0,1000).map(e=>`<tr><td>${esc(dayLabel(e.day))}</td><td>${e.period}ª<br><small>${esc(schoolTime(e.day,e.period-1))}</small></td><td><strong>${esc(e.teacher)}</strong></td><td>${esc(e.subject||'—')}</td><td><span class="chip">${esc(e.activity)}</span></td></tr>`).join('');if(schoolData.entries.length&&!rows.length)schoolTableBody.innerHTML='<tr><td colspan="5" class="school-empty">Nessun risultato con questi filtri.</td></tr>'}schoolEmpty.classList.toggle('hidden',schoolData.entries.length>0)}
 function renderSchoolManagementUI(){
  const authorized=window.OrarioSchoolPermissions.canManageSchool(state.meta.schoolRole);
  schoolPortalNavBtn.classList.toggle('hidden',!authorized);
@@ -1352,10 +1415,10 @@ async function auditSchoolStorage(){
     }else if(data.scheduleStatus==='missing'){
       schoolCloudVerified=false;schoolCloudError='';
       const attached=await downloadAccreditationSchedule();
-      if(attached&&confirm(`Ho trovato “${attached.name}”, allegato durante l’accreditamento. Vuoi analizzarlo e pubblicarlo ora come orario ufficiale di ${m.code}?`)){
-        schoolStorageAuditInfo.textContent='Analisi dell’orario allegato all’accreditamento…';
-        await publishSchoolScheduleFile(attached);
-        schoolStorageAuditInfo.textContent=`Orario recuperato dall’accreditamento e pubblicato per ${m.code}.`;
+      if(attached){
+        schoolStorageAuditInfo.textContent='Allegato disponibile. Analisi in corso…';
+        await previewSchoolSchedule(attached);
+        schoolStorageAuditInfo.textContent='Allegato analizzato. Controlla i risultati prima della pubblicazione.';
       }else{
         schoolStorageAuditInfo.textContent=`Nessun orario ufficiale presente nello storage del sito per ${m.code}.${attached?' È disponibile l’allegato dell’accreditamento.':' Puoi caricare il primo orario.'}`;
         await loadSchoolManagement();
@@ -1370,27 +1433,28 @@ async function auditSchoolStorage(){
   }
 }
 async function downloadAccreditationSchedule(){
- try{
-  const token=await currentUser.jwt();
-  const response=await fetch('/.netlify/functions/school-accreditation-schedule',{headers:{'Authorization':'Bearer '+token,'X-Orario-Identity':token},cache:'no-store'});
-  if(response.status===404)return null;
-  if(!response.ok)return null;
-  const encoded=response.headers.get('x-file-name')||'orario.pdf';let name='orario.pdf';try{name=decodeURIComponent(encoded)}catch{}
-  return new File([await response.blob()],name,{type:response.headers.get('content-type')||''});
- }catch(error){console.warn('Recupero allegato accreditamento:',error);return null}
+ if(!currentUser)throw new Error('Accesso richiesto.');
+ const response=await fetch('/.netlify/functions/school-accreditation-schedule',{headers:authenticatedHeaders(),credentials:'omit',cache:'no-store'});
+ if(!response.ok){
+  let detail={};try{detail=await response.json()}catch{}
+  throw new Error(detail.error||`Recupero allegato non riuscito (HTTP ${response.status}).`);
+ }
+ const encoded=response.headers.get('x-file-name')||'orario.pdf';let name='orario.pdf';try{name=decodeURIComponent(encoded)}catch{}
+ return new File([await response.blob()],name,{type:response.headers.get('content-type')||''});
 }
 auditSchoolStorageBtn.onclick=async()=>{try{await auditSchoolStorage()}catch(e){alert(e.message)}};
 schoolUploadBtn.onclick=async()=>{
  if(!window.OrarioSchoolPermissions.canManageSchool(state.meta.schoolRole)){alert('Solo il referente o amministratore collegato può pubblicare l’orario generale.');return}
  schoolFile.click();
 };
-async function publishSchoolScheduleFile(selectedFile){
+async function publishSchoolScheduleFile(selectedFile,verifiedData=null){
  schoolUploadBtn.disabled=true;schoolUploadBtn.textContent='Analisi e sincronizzazione…';
  const previous=clone(schoolData);
  let savedToCloud=false;
  try{
   const keepTimes=clone(schoolPeriodTimes()),keepBreaks=clone(ensureSchoolBreaks()),keepMax=schoolMaxPeriods();
-  schoolData=await dispatchSchoolScheduleFile(selectedFile);
+  schoolData=verifiedData?clone(verifiedData):await dispatchSchoolScheduleFile(selectedFile);
+  if(schoolData.blockingImportWarnings?.length)throw new Error(schoolData.blockingImportWarnings.join(" "));
   const isPdf=schoolData.importFormat==='pdf';
   if(!isPdf||!schoolData.periodTimes||!Object.values(schoolData.periodTimes).some(x=>Array.isArray(x)&&x.some(Boolean)))schoolData.periodTimes=keepTimes;
   schoolData.breaks=keepBreaks;schoolData.maxPeriods=Math.max(keepMax,clampPeriods(schoolData.maxPeriods,6));
@@ -1405,11 +1469,58 @@ async function publishSchoolScheduleFile(selectedFile){
  }catch(err){if(!savedToCloud)schoolData=previous;else{schoolCloudVerified=false;schoolCloudError=err.message||'Rilettura cloud non disponibile'}renderSchool();alert(err.message||'Errore durante l’importazione')}
  finally{schoolUploadBtn.disabled=false;renderSchoolManagementUI();schoolFile.value=''}
 }
-schoolFile.onchange=async event=>{const selectedFile=event.target.files[0];if(selectedFile)await publishSchoolScheduleFile(selectedFile)};
+let reviewedSchoolFile=null,reviewedSchoolData=null;
+const reviewElement=id=>document.getElementById(id);
+function renderSchoolImportReview(){
+ const rows=reviewElement('schoolImportReviewRows'),filter=reviewElement('schoolImportReviewTeacher').value;
+ const entries=reviewedSchoolData?.entries||[];
+ const visible=filter?window.OrarioSchoolTeacherMatch.teacherEntries(entries,filter):entries;
+ rows.innerHTML=visible.slice(0,2000).map(e=>`<tr><td>${esc(dayLabel(e.day))}</td><td>${esc(e.period)}</td><td>${esc(window.OrarioSchoolTeacherMatch.namesForEntry(e).join(' + '))}</td><td>${esc(e.subject||'—')}</td><td>${esc(e.activity||'—')}</td></tr>`).join('')||'<tr><td colspan="5">Nessun risultato.</td></tr>';
+ const data=reviewedSchoolData, names=window.OrarioSchoolTeacherMatch.teacherNames(data?.teachers,entries);
+ const co=entries.filter(e=>window.OrarioSchoolTeacherMatch.namesForEntry(e).length>1).length;
+ reviewElement('schoolImportReviewSummary').textContent=`${data?.source||''} · ${names.length} docenti · ${entries.length} impegni · ${co} righe con compresenza · ${data?.failures?.length||0} pagine con errori. ${visible.length>2000?'Mostrate le prime 2000 righe, usa il filtro.':''} Nessun dato pubblicato da questa verifica.`;
+ const warnings=data?.blockingImportWarnings||[];
+ if(warnings.length)reviewElement('schoolImportReviewSummary').textContent+=' '+warnings.join(' ');
+ if(data?.reviewRequired)reviewElement('schoolImportReviewSummary').textContent+=' Controlla nomi, ore, classi e compresenze sul documento originale prima di confermare.';
+ const required=!!data?.reviewRequired;
+ reviewElement('schoolDocumentReviewWrap').classList.toggle('hidden',!required);
+ reviewElement('publishReviewedScheduleBtn').disabled=warnings.length>0||(required&&!reviewElement('schoolDocumentReviewConfirm').checked);
+}
+async function previewSchoolSchedule(file){
+ if(!window.OrarioSchoolPermissions.canManageSchool(state.meta.schoolRole))throw new Error('Permessi insufficienti.');
+ reviewedSchoolFile=null;reviewedSchoolData=null;reviewElement('schoolImportReview').classList.add('hidden');
+ let data;const previousLabel=schoolUploadBtn.textContent;
+ try{data=await dispatchSchoolScheduleFile(file)}finally{schoolUploadBtn.textContent=previousLabel}
+ if(!data.entries?.length)throw new Error('Nessun impegno riconosciuto nel file.');
+ reviewedSchoolFile=file;reviewedSchoolData=data;
+ reviewElement('schoolDocumentReviewConfirm').checked=false;
+ const select=reviewElement('schoolImportReviewTeacher');
+ select.innerHTML='<option value="">Tutti i docenti</option>'+window.OrarioSchoolTeacherMatch.teacherNames(data.teachers,data.entries).sort((a,b)=>a.localeCompare(b,'it')).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+ renderSchoolImportReview();reviewElement('schoolImportReview').classList.remove('hidden');
+ reviewElement('schoolImportReview').scrollIntoView({block:'start',behavior:'smooth'});
+}
+reviewElement('schoolImportReviewTeacher').onchange=renderSchoolImportReview;
+reviewElement('reviewAttachedScheduleBtn').onclick=async()=>{
+ const b=reviewElement('reviewAttachedScheduleBtn');b.disabled=true;
+ try{const file=await downloadAccreditationSchedule();if(!file)throw new Error('Allegato non disponibile. Seleziona il file dal dispositivo.');await previewSchoolSchedule(file)}
+ catch(e){alert(e.message)}finally{b.disabled=false}
+};
+reviewElement('cancelReviewedScheduleBtn').onclick=()=>{reviewedSchoolFile=null;reviewedSchoolData=null;reviewElement('schoolImportReview').classList.add('hidden')};
+reviewElement('schoolDocumentReviewConfirm').onchange=renderSchoolImportReview;
+reviewElement('publishReviewedScheduleBtn').onclick=async()=>{
+ if(reviewedSchoolData?.blockingImportWarnings?.length||(reviewedSchoolData?.reviewRequired&&!reviewElement('schoolDocumentReviewConfirm').checked))return;
+ if(!reviewedSchoolFile||!confirm('Pubblicare questo orario come ufficiale per la scuola? Eventuali dati già pubblicati saranno sostituiti.'))return;
+ const file=reviewedSchoolFile;reviewElement('publishReviewedScheduleBtn').disabled=true;
+ try{await publishSchoolScheduleFile(file,reviewedSchoolData)}finally{reviewElement('publishReviewedScheduleBtn').disabled=false}
+};
+schoolFile.onchange=async event=>{
+ const selectedFile=event.target.files[0];event.target.value='';
+ if(selectedFile)try{await previewSchoolSchedule(selectedFile)}catch(e){alert(e.message)}
+};
 document.getElementById('importMySchoolScheduleBtn').onclick=importMySchoolSchedule;
 document.getElementById('schoolOfficialTeacherSelect').onchange=async e=>{
-  state.meta.schoolTeacherName=cleanCell(e.target.value||'');
-  await persistProfileNow();
+  if(!cleanCell(e.target.value))return;
+  try{await importMySchoolSchedule()}catch(error){alert(error.message||'Importazione non riuscita.')}
   renderSchoolPersonalImport();
 };
 function showPendingSchoolChanges(){
@@ -1444,18 +1555,60 @@ async function readIndexEducationPdf(file,onProgress=()=>{}){
  const pdfjsLib=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs');
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
- for(let p=1;p<=pdf.numPages;p++){
+ let ocrWorker=null;
+ try{for(let p=1;p<=pdf.numPages;p++){
    onProgress(`Analisi PDF: pagina ${p} di ${pdf.numPages}…`);
    const pg=await pdf.getPage(p),viewport=pg.getViewport({scale:1}),tc=await pg.getTextContent(),opList=await pg.getOperatorList(),boxes=[],pathLines=[],stack=[];
    let ctm=[1,0,0,1,0,0];const multiply=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]],point=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
    opList.fnArray.forEach((fn,i)=>{const args=opList.argsArray[i];if(fn===pdfjsLib.OPS.save){stack.push(ctm.slice());return}if(fn===pdfjsLib.OPS.restore){ctm=stack.pop()||ctm;return}if(fn===pdfjsLib.OPS.transform){ctm=multiply(ctm,args);return}if(fn!==pdfjsLib.OPS.constructPath||!args||!args[0])return;const ops=args[0],coords=args[1]||[],sizes=new Map([[pdfjsLib.OPS.moveTo,2],[pdfjsLib.OPS.lineTo,2],[pdfjsLib.OPS.curveTo,6],[pdfjsLib.OPS.curveTo2,4],[pdfjsLib.OPS.curveTo3,4],[pdfjsLib.OPS.rectangle,4]]);let at=0,last=null;const vp=(x,y)=>{const q=point(ctm,x,y);return viewport.convertToViewportPoint(q[0],q[1])};for(const op of ops){const size=sizes.get(op)||0;if(op===pdfjsLib.OPS.moveTo)last=vp(coords[at],coords[at+1]);else if(op===pdfjsLib.OPS.lineTo){const next=vp(coords[at],coords[at+1]);if(last&&(Math.abs(last[0]-next[0])<1.5||Math.abs(last[1]-next[1])<1.5)&&Math.hypot(next[0]-last[0],next[1]-last[1])>4)pathLines.push({x1:last[0],y1:last[1],x2:next[0],y2:next[1]});last=next}else if(op===pdfjsLib.OPS.rectangle){const [x,y,w,h]=coords.slice(at,at+4),a=vp(x,y),b=vp(x+w,y+h),left=Math.min(a[0],b[0]),right=Math.max(a[0],b[0]),top=Math.min(a[1],b[1]),bottom=Math.max(a[1],b[1]);if(right-left>8&&bottom-top>8)boxes.push({left,top,right,bottom})}at+=size}});
-   pages.push({number:p,width:viewport.width,height:viewport.height,boxes,lines:pathLines,items:tc.items.filter(x=>String(x.str||'').trim()).map(x=>({str:x.str,x:x.transform[4],y:viewport.height-x.transform[5],width:x.width||0,height:Math.abs(x.height||x.transform[3]||0)}))});
- }
+   const items=tc.items.filter(x=>String(x.str||'').trim()).map(x=>({str:x.str,x:x.transform[4],y:viewport.height-x.transform[5],width:x.width||0,height:Math.abs(x.height||x.transform[3]||0)}));
+   if(items.length<12&&!items.some(i=>/LUNED|MARTED|MERCOLED/i.test(i.str))){
+     if(!ocrWorker)ocrWorker=await schoolOcrWorker(()=>{});
+     const scale=Math.min(2.5,4500/Math.max(viewport.width,viewport.height),Math.sqrt(14000000/(viewport.width*viewport.height)));
+     const scaled=pg.getViewport({scale}),canvas=document.createElement('canvas');
+     canvas.width=Math.ceil(scaled.width);canvas.height=Math.ceil(scaled.height);
+     await pg.render({canvasContext:canvas.getContext('2d'),viewport:scaled}).promise;
+     onProgress(`Riconoscimento scansione · pagina ${p} di ${pdf.numPages}…`);
+     try{pages.push(await window.OrarioSchoolDocuments.recognizeCanvas(canvas,ocrWorker,p,scale))}
+     catch(e){if(!String(e.message).includes('Non riesco a leggere il testo'))throw e;pages.push({number:p,width:viewport.width,height:viewport.height,items:[],ocr:true})}
+     finally{canvas.width=0;canvas.height=0}
+   }else pages.push({number:p,width:viewport.width,height:viewport.height,boxes,lines:pathLines,items});
+ }}finally{if(ocrWorker)await ocrWorker.terminate()}
  return pages;
 }
+function choosePdfTeacherName(names,note){
+ const box=document.getElementById('pdfTeacherFallback'),select=document.getElementById('pdfTeacherSelect'),label=document.getElementById('pdfTeacherFallbackNote'),button=document.getElementById('confirmPdfTeacherBtn');
+ box.classList.remove('hidden');label.textContent=note;
+ select.innerHTML='<option value="">Seleziona il docente…</option>'+names.map((n,i)=>`<option value="${i+1}">${esc(n)}</option>`).join('');
+ importStatus.textContent='Seleziona il docente corretto per continuare.';
+ return new Promise(resolve=>{pendingPdfChoice=resolve;button.onclick=()=>{
+  const i=Number(select.value)-1;if(i<0||!names[i]){label.textContent='Seleziona un docente dall’elenco.';return}
+  box.classList.add('hidden');pendingPdfChoice=null;resolve(names[i]);
+ }});
+}
 async function importPdf(file){
- const {parseIndexEducationPages,resolveTeacherPage,listDetectedTeachers}=await import('/pdf-layout-parser.js');
  const pages=await readIndexEducationPdf(file,text=>{importStatus.textContent=text});
+ let parsed;
+ try{parsed=await parseSchoolDocumentPages(pages)}
+ catch(e){if(pages.length===1&&!pages[0].ocr)return importPdfSinglePage(file,pages);throw e}
+ if(parsed.failures.length||parsed.unrecognizedPages.length)throw new Error('Alcune pagine di orario non sono state riconosciute. Verifica il PDF prima di importare.');
+ const match=window.OrarioSchoolTeacherMatch,names=match.teacherNames(parsed.teachers,parsed.entries).sort((a,b)=>a.localeCompare(b,'it'));
+ if(!names.length)throw new Error('Non trovo nomi di docenti nel PDF.');
+ const profile={firstName:state.meta.firstName,lastName:state.meta.lastName,fullName:fullName()};
+ const teacher=match.resolveProfileTeacher(names,profile)||await choosePdfTeacherName(names,'Seleziona il tuo nome tra i docenti di tutte le pagine.');
+ if(!teacher)throw new Error('Importazione annullata.');
+ const entries=match.teacherEntries(parsed.entries,teacher);
+ if(!entries.length)throw new Error('Nessuna lezione riconosciuta per il docente selezionato.');
+ const out=clone(EMPTY_STATE);out.meta=clone(state.meta);
+ const result=match.personalSlotsFromEntries(entries,teacher,e=>e.time||'',MAX_PERIODS);
+ out.slots=result.slots;out.meta.maxPeriods=Math.min(MAX_PERIODS,Math.max(result.maxP,parsed.maxPeriods||6));
+ const times=parsed.periodTimes?.[0];if(Array.isArray(times)&&times.some(Boolean))out.meta.periodTimes=times;
+ const issueCount=(parsed.failures?.length||0)+(parsed.unrecognizedPages?.length||0);
+ return {state:out,detail:`Analizzate ${pages.length} pagine · ${entries.length} impegni per ${teacher}.${issueCount?' Alcune pagine richiedono verifica.':''}`};
+}
+async function importPdfSinglePage(file,existingPages=null){
+ const {parseIndexEducationPages,resolveTeacherPage,listDetectedTeachers}=await import('/pdf-layout-parser.js?v=16.14.7');
+ const pages=existingPages||await readIndexEducationPdf(file,text=>{importStatus.textContent=text});
  const profile={firstName:state.meta.firstName,lastName:state.meta.lastName,fullName:fullName()};
  const match=resolveTeacherPage(pages,profile),teachers=listDetectedTeachers(pages);
  let selectedPage=match.status==='matched'?match.pageNumber:null;
@@ -1544,8 +1697,30 @@ requestEmailChangeBtn.onclick=async()=>{
  finally{requestEmailChangeBtn.disabled=false}
 };
 saveMetaBtn.onclick=async()=>{state.meta.firstName=firstNameInput.value.trim();state.meta.lastName=lastNameInput.value.trim();state.meta.teaching=teachingInput.value.trim();state.meta.subject=subjectInput.value.trim();state.meta.school=schoolInput.value.trim();state.meta.validFrom=validFromInput.value.trim();state.meta.maxPeriods=clampPeriods(personalMaxPeriodsInput.value,6);render();accountName.textContent=fullName();const ok=await persistProfileNow();if(ok){closeModal('metaModal');toast('Profilo salvato online')}else{alert('Non sono riuscito a salvare il profilo online. Riprova senza chiudere la pagina.')}};
-saveSlotBtn.onclick=()=>{const subj=slotSubject.value.trim(),t=slotTime.value.trim();if(subj){const old=state.slots[activeKey]||[];const same=canonicalActivity(old[0]||'')===canonicalActivity(subj);state.slots[activeKey]=same&&old[2]?[subj,t,old[2]]:[subj,t]}else delete state.slots[activeKey];render();closeModal('slotModal');toast('Ora aggiornata')};
-clearSlotBtn.onclick=()=>{delete state.slots[activeKey];render();closeModal('slotModal');toast('Ora svuotata')};
+let personalSlotSaveQueue=Promise.resolve();
+async function savePersonalSlot(clear=false){
+ if(!activeKey||!currentUser)return;
+ const key=activeKey;
+ if(clear)delete state.slots[key];
+ else{
+  const changes={activity:slotSubject.value,time:slotTime.value,subjects:slotSubjects.value,coTeachers:slotCoTeachers.value,room:slotRoom.value,notes:slotNotes.value};
+  const next=window.OrarioPersonalSlotEditor.update(state.slots[key]||[],changes);
+  if(!next)return;
+  state.slots[key]=next;
+ }
+ clearTimeout(saveTimer);saveTimer=null;
+ render({save:false});closeModal('slotModal');activeKey=null;
+ toast(clear?'Casella svuotata':'Casella aggiornata');
+ const accountId=currentUser.id;
+ personalSlotSaveQueue=personalSlotSaveQueue.catch(()=>{}).then(async()=>{
+  if(currentUser?.id!==accountId)return;
+  const ok=await persistProfileNow();
+  if(!ok&&currentUser?.id===accountId)alert('Modifica conservata sul dispositivo. Il salvataggio online non è riuscito.');
+ });
+ await personalSlotSaveQueue;
+}
+document.getElementById('personalSlotForm').onsubmit=e=>{e.preventDefault();savePersonalSlot()};
+clearSlotBtn.onclick=()=>savePersonalSlot(true);
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));
 printBtn.onclick=()=>window.print();
 shareBtn.onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:'Orario Docente',text:'Crea e gestisci il tuo orario docente',url});return}await navigator.clipboard.writeText(url);toast('Link dell’app copiato')}catch(e){prompt('Copia questo link:',url)}};

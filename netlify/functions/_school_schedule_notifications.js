@@ -1,3 +1,4 @@
+import '../../school-teacher-match.js';
 import {getJSON,setJSON} from './_lib.js';
 import {sendSchoolScheduleUpdateEmail} from './_brevo.js';
 
@@ -14,7 +15,7 @@ function teacherLabelContains(label,teacher){
 }
 
 export function teacherEntries(entries,teacher){
-  return (entries||[]).filter(entry=>teacherLabelContains(entry.teacher,teacher));
+  return globalThis.OrarioSchoolTeacherMatch.teacherEntries(entries,teacher);
 }
 
 export function scheduleFingerprint(entries){

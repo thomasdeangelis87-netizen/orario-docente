@@ -1,6 +1,7 @@
 import {json,getJSON,setJSON,setMembership,normalizeEmail,normalizeCode} from './_lib.js';
 import { sendSchoolApprovalEmail } from './_brevo.js';
 import {lookupIdentityAccount} from './_member_ops.js';
+import {commercialKey,initialCommercial} from './_school_commercial.js';
 
 function env(name){
   try { return Netlify.env.get(name) || ''; }
@@ -43,6 +44,10 @@ export default async (req)=>{
       status:'active',createdAt:previousSchool?.createdAt||now,
       createdBy:previousSchool?.createdBy||'platform-admin',inviteCode:code,
       recoveredAt:requestedCode?now:previousSchool?.recoveredAt||''};
+    if(!requestedCode&&!previousSchool){
+      school.commercialManaged=true;
+      await setJSON(commercialKey(code),initialCommercial(code,'quote'));
+    }
     await setJSON(`schools/${code}`,school);
     let directory=await getJSON('schools-index');
     if(!Array.isArray(directory))directory=[];
@@ -62,7 +67,8 @@ export default async (req)=>{
         schoolName:name,
         schoolCode:code,
         contactName:String(body.adminName||'').trim(),
-        accountLinked:membership.status==='active'
+        accountLinked:membership.status==='active',
+        commercialMode:!requestedCode&&!previousSchool?'quote':''
       });
       emailSent=true;
     }catch(e){

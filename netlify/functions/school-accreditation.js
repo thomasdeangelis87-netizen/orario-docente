@@ -3,6 +3,7 @@ import {
   normalizeEmail,normalizeCode
 } from './_lib.js';
 import { sendSchoolApprovalEmail } from './_brevo.js';
+import {commercialKey,initialCommercial,requestMode} from './_school_commercial.js';
 
 function env(name){
   try { return Netlify.env.get(name) || ''; }
@@ -34,7 +35,8 @@ async function sendAndSave(request){
       schoolName:request.schoolName,
       schoolCode:request.schoolCode,
       contactName,
-      accountLinked:!!request.accountUserId
+      accountLinked:!!request.accountUserId,
+      commercialMode:request.commercialMode||'trial',trialEndsAt:request.trialEndsAt||''
     });
     request.approvalEmail={
       status:'sent',
@@ -90,6 +92,7 @@ export default async (req,context) => {
           contactRole:String(body.contactRole||'').trim(),
           contactEmail:String(body.contactEmail||user.email).trim(),
           contactPhone:String(body.contactPhone||'').trim(),
+          commercialMode:requestMode(body.commercialMode),
           notes:String(body.notes||'').trim()
         };
         await setJSON(`accreditations/${id}`,request);
@@ -120,6 +123,12 @@ export default async (req,context) => {
         const adminEmail=normalizeEmail(request.accountEmail);
         if(!adminEmail) return json(400,{error:'La richiesta non contiene un account referente valido.'});
 
+        const directoryCheck=(await getJSON('schools-index'))||[];
+        for(const existingCode of directoryCheck){
+          const existing=await getJSON('schools/'+existingCode);
+          if(existing&&normalizeCode(existing.mechanicalCode)===normalizeCode(request.mechanicalCode))
+            return json(409,{error:'Istituto già registrato. Gestisci la licenza della scuola esistente dal pannello.'});
+        }
         let code=makeCode(request.mechanicalCode), tries=0;
         while(await getJSON(`schools/${code}`)){
           if(++tries>10) return json(409,{error:'Impossibile generare un codice scuola univoco'});
@@ -132,8 +141,10 @@ export default async (req,context) => {
           mechanicalCode:String(request.mechanicalCode||'').toUpperCase(),
           city:request.city||'',province:String(request.province||'').toUpperCase(),
           status:'active',createdAt:now,createdBy:'platform-admin',
-          inviteCode:code,accreditationId:id
+          inviteCode:code,accreditationId:id,commercialManaged:true
         };
+        const license=initialCommercial(code,request.commercialMode);
+        await setJSON(commercialKey(code),license);
         await setJSON(`schools/${code}`,school);
         let directory=await getJSON('schools-index');
         if(!Array.isArray(directory))directory=[];
@@ -151,6 +162,7 @@ export default async (req,context) => {
         request.approvedAt=now;
         request.approvedBy='platform-admin';
         request.schoolCode=code;
+        request.trialEndsAt=license.trialEndsAt;
         await setJSON(`accreditations/${id}`,request);
 
         const email=await sendAndSave(request);

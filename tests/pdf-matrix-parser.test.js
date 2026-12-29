@@ -44,3 +44,16 @@ test('espande un blocco orizzontale su tutte le ore coperte dalle linee della ma
   assert.deepEqual(result.entries.find(e=>e.teacher==='TALERICO L.'&&e.period===4).sourceLines,['SALA+.','MART.']);
   assert.deepEqual(result.entries.find(e=>e.teacher==='TALERICO L.'&&e.period===5).sourceLines,['SC. IN.','CAPPI.']);
 });
+test('analizza tutte le pagine di una matrice docenti',async()=>{
+ const {parseAllSchoolPdfPages}=await import('../pdf-layout-parser.js');
+ const make=(number,teacher)=>{
+  const items=[item('Docente',18,45,30),...['Lunedi','Martedi','Mercoledi','Giovedi','Venerdi'].map((d,i)=>item(d,95+i*100,45,30))];
+  for(let i=0;i<10;i++)items.push(item(`${i%2+1}ª`,90+i*50,58,8));
+  items.push(item(teacher,18,100,42),item('ITALIANO',84,96,35),item('1AA',91,106,15));
+  return {number,width:600,height:240,items,boxes:[]};
+ };
+ const result=parseAllSchoolPdfPages([make(1,'ROSSI M.'),make(2,'BIANCHI L.')]);
+ assert.equal(result.pagesAnalyzed,2);
+ assert.deepEqual(result.teachers.map(t=>t.name),['ROSSI M.','BIANCHI L.']);
+ assert.equal(result.entries.length,2);
+});
