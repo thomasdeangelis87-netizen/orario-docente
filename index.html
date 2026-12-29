@@ -26,6 +26,7 @@
 <script src="/schedule-file-type.js?v=16.10.0"></script>
 <script src="/school-upload-dispatcher.js?v=16.10.0"></script>
 <script src="/school-update.js?v=16.10.0"></script>
+<script src="/school-teacher-match.js?v=16.14.2"></script>
 <script src="/school-hours-sync.js?v=16.10.19"></script>
 <script src="/school-permissions.js?v=16.10.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
@@ -69,7 +70,7 @@ button,input,select{font:inherit}.hidden{display:none!important}.app{max-width:1
 </style>
 </head>
 <body>
-<div id="buildVersion" class="build-version">PR #21 · v16.14.0</div>
+<div id="buildVersion" class="build-version">PR #21 · v16.14.2</div>
 <section id="bootView" class="auth-shell" role="status" aria-live="polite">
   <div class="auth-card"><div class="brand"><div class="brandmark">📅</div><strong>ORARIO DOCENTE</strong></div><p>Verifica accesso…</p></div>
 </section>
@@ -260,7 +261,7 @@ button,input,select{font:inherit}.hidden{display:none!important}.app{max-width:1
 
   <section id="schoolPortalView" class="viewpage hidden" aria-label="Portale scuola">
     <div class="card" style="padding:18px">
-      <div id="schoolManagement" class="school-management"><h2 id="schoolManagementTitle">Amministrazione scuola</h2><div id="schoolManagementMeta" class="admin-note"></div><div id="schoolPortalCloudStatus" class="admin-note"></div><div class="auth-note">La Deploy Preview usa l’archivio condiviso della scuola: un nuovo caricamento sostituisce l’orario visibile ai docenti collegati, anche sul sito di produzione. Verifica prima l’orario esistente.</div><div class="school-file-row"><button class="btn soft" id="auditSchoolStorageBtn">🔎 Verifica orario nello storage scuola</button><span id="schoolStorageAuditInfo" class="admin-note"></span></div><div class="school-date"><label for="schoolValidFrom">In vigore dal</label><input id="schoolValidFrom" type="date"></div><div class="school-file-row"><button class="btn primary" id="schoolUploadBtn">📊 Carica orario completo</button><button class="btn" id="schoolHoursBtn">🕒 Impostazioni orari</button><input id="schoolFile" type="file" accept=".xlsx,.xls,.pdf"></div><h3>Docenti e classi nell'orario pubblicato</h3><div id="schoolPortalTeachers" class="school-list"></div><div id="schoolPortalClasses" class="school-list"></div><h3>Orario completo pubblicato</h3><div class="scroll"><table class="school-table"><thead><tr><th>Giorno</th><th>Ora</th><th>Docente</th><th>Materia</th><th>Classe / attività</th></tr></thead><tbody id="schoolPortalEntries"></tbody></table></div><h3>Docenti collegati</h3><div id="schoolMembersList" class="school-list"></div><h3>Richieste di collegamento</h3><div id="schoolRequestsList" class="school-list"></div><p class="admin-note">Codice rapido dell'istituto: <strong id="schoolManagementCode"></strong></p></div>
+      <div id="schoolManagement" class="school-management"><h2 id="schoolManagementTitle">Amministrazione scuola</h2><div id="schoolManagementMeta" class="admin-note"></div><div id="schoolPortalCloudStatus" class="admin-note"></div><div class="auth-note">La Deploy Preview usa l’archivio condiviso della scuola: un nuovo caricamento sostituisce l’orario visibile ai docenti collegati, anche sul sito di produzione. Verifica prima l’orario esistente.</div><div class="school-file-row"><button class="btn soft" id="auditSchoolStorageBtn">🔎 Verifica orario nello storage scuola</button><span id="schoolStorageAuditInfo" class="admin-note"></span></div><div class="school-date"><label for="schoolValidFrom">In vigore dal</label><input id="schoolValidFrom" type="date"></div><div class="school-file-row"><button class="btn soft" id="reviewAttachedScheduleBtn">🔎 Analizza allegato accreditamento</button></div><section id="schoolImportReview" class="hidden" style="margin:14px 0;padding:14px;border:1px solid #b9d2f5;border-radius:14px"><h3>Verifica estrazione</h3><p id="schoolImportReviewSummary"></p><label>Filtra docente <select id="schoolImportReviewTeacher"></select></label><div class="scroll"><table><thead><tr><th>Giorno</th><th>Ora</th><th>Docenti e compresenze</th><th>Materia</th><th>Classe / attività</th></tr></thead><tbody id="schoolImportReviewRows"></tbody></table></div><div class="school-file-row"><button class="btn primary" id="publishReviewedScheduleBtn">Pubblica orario verificato</button><button class="btn" id="cancelReviewedScheduleBtn">Chiudi verifica</button></div></section><div class="school-file-row"><button class="btn primary" id="schoolUploadBtn">📊 Carica orario completo</button><button class="btn" id="schoolHoursBtn">🕒 Impostazioni orari</button><input id="schoolFile" type="file" accept=".xlsx,.xls,.pdf"></div><h3>Docenti e classi nell'orario pubblicato</h3><div id="schoolPortalTeachers" class="school-list"></div><div id="schoolPortalClasses" class="school-list"></div><h3>Orario completo pubblicato</h3><div class="scroll"><table class="school-table"><thead><tr><th>Giorno</th><th>Ora</th><th>Docente</th><th>Materia</th><th>Classe / attività</th></tr></thead><tbody id="schoolPortalEntries"></tbody></table></div><h3>Docenti collegati</h3><div id="schoolMembersList" class="school-list"></div><h3>Richieste di collegamento</h3><div id="schoolRequestsList" class="school-list"></div><p class="admin-note">Codice rapido dell'istituto: <strong id="schoolManagementCode"></strong></p></div>
     </div>
     <div id="schoolAccessPanel" class="card"><h3>Gestione accessi</h3><p class="admin-note">Invita un account registrato, aggiorna il ruolo o revoca l'accesso senza eliminare la scuola.</p><div class="school-file-row"><input id="schoolAccessEmail" type="email" placeholder="Email account"><select id="schoolAccessRole"><option value="teacher">Docente</option><option value="coordinator">Referente orario</option><option value="admin">Amministratore scuola</option></select><button id="schoolAccessAssign" class="btn soft">Aggiungi / aggiorna</button></div><div id="schoolAccessStatus" class="admin-note"></div></div>
     <div id="schoolActivitiesAdmin" class="card activities-card hidden" style="margin-top:16px"><div class="activity-admin-head"><div><h2 style="margin:0">🗓️ Gestione piano attività</h2><p class="admin-note">Pubblica un impegno per tutti, per singoli docenti oppure per le classi selezionate.</p></div><button id="addSchoolActivityBtn" class="btn primary" type="button">+ Nuovo impegno</button></div><div id="schoolActivitiesAdminList" class="activity-admin-list"></div></div>
@@ -997,15 +998,31 @@ function renderPersonalLegend(){
 
   el.innerHTML=html;
 }
-function sameClass(a,b){const A=canonicalActivity(a),B=canonicalActivity(b);return A===B||A.includes(B)||B.includes(A)}
-function refreshSchoolFilters(){const t=schoolTeacherFilter.value,c=schoolClassFilter.value;schoolTeacherFilter.innerHTML='<option value="">Tutti i docenti</option>'+schoolData.teachers.slice().sort((a,b)=>a.name.localeCompare(b.name,'it')).map(x=>`<option>${esc(x.name)}</option>`).join('');schoolClassFilter.innerHTML='<option value="">Tutte le classi</option>'+schoolClasses().map(x=>`<option>${esc(x)}</option>`).join('');if([...schoolTeacherFilter.options].some(o=>o.value===t))schoolTeacherFilter.value=t;if([...schoolClassFilter.options].some(o=>o.value===c))schoolClassFilter.value=c}
-function renderClassSchedule(el,className){if(!el)return;let h='<div class="cs csh">ORA</div>';DAYS.forEach(d=>h+=`<div class="cs csh">${esc(d.name)}</div>`);for(let p=1;p<=schoolMaxPeriods();p++){h+=`<div class="cs csp">${p}ª ora</div>`;for(let d=0;d<6;d++){const cell=(schoolData.classCells||[]).find(x=>sameClass(x.className,className)&&x.day===d&&x.period===p);if(cell)h+=`<div class="cs csc"><strong>${esc(cell.subject||'—')}</strong><small>${esc(cell.teacher||'—')}</small><small>(${esc(schoolTime(d,p-1))})</small></div>`;else h+='<div class="cs csc"><span class="empty">—</span></div>'}const anyPause=DAYS.some((_,d)=>breaksAfterPeriod(d,p).length);if(anyPause){h+='<div class="cs csp pause-label">PAUSA</div>';for(let d=0;d<6;d++){const bs=breaksAfterPeriod(d,p);h+=bs.length?`<div class="cs csc pause-cell"><small>${bs.map(b=>`Pausa ${esc(b.start)}–${esc(b.end)}`).join('<br>')}</small></div>`:'<div class="cs csc pause-cell"><small>—</small></div>'}}}el.innerHTML=h}
+function sameClass(a,b){const A=canonicalActivity(a),B=canonicalActivity(b);return !!A&&!!B&&(A===B||A.includes(B)||B.includes(A))}
+function refreshSchoolFilters(){const t=schoolTeacherFilter.value,c=schoolClassFilter.value;schoolTeacherFilter.innerHTML='<option value="">Tutti i docenti</option>'+schoolTeacherNames().slice().sort((a,b)=>a.localeCompare(b,'it')).map(name=>`<option>${esc(name)}</option>`).join('');schoolClassFilter.innerHTML='<option value="">Tutte le classi</option>'+schoolClasses().map(x=>`<option>${esc(x)}</option>`).join('');if([...schoolTeacherFilter.options].some(o=>o.value===t))schoolTeacherFilter.value=t;if([...schoolClassFilter.options].some(o=>o.value===c))schoolClassFilter.value=c}
+function renderClassSchedule(el,className){
+ if(!el)return;
+ let h='<div class="cs csh">ORA</div>';DAYS.forEach(d=>h+=`<div class="cs csh">${esc(d.name)}</div>`);
+ const match=window.OrarioSchoolTeacherMatch;
+ for(let p=1;p<=schoolMaxPeriods();p++){
+  h+=`<div class="cs csp">${p}ª ora</div>`;
+  for(let d=0;d<6;d++){
+   const cells=(schoolData.classCells||[]).filter(x=>sameClass(x.className,className)&&x.day===d&&x.period===p);
+   const entries=(schoolData.entries||[]).filter(x=>sameClass(x.activity||'',className)&&x.day===d&&x.period===p);
+   const all=[...cells,...entries],names=[...new Set(all.flatMap(match.namesForEntry))],subjects=[...new Set(all.map(x=>cleanCell(x.subject)).filter(Boolean))];
+   if(all.length)h+=`<div class="cs csc"><strong>${esc(subjects.join(' / ')||'—')}</strong><small>${esc(names.join(' + ')||'—')}</small><small>(${esc(schoolTime(d,p-1))})</small></div>`;
+   else h+='<div class="cs csc"><span class="empty">—</span></div>';
+  }
+  if(DAYS.some((_,d)=>breaksAfterPeriod(d,p).length)){
+   h+='<div class="cs csp pause-label">PAUSA</div>';
+   for(let d=0;d<6;d++){const bs=breaksAfterPeriod(d,p);h+=bs.length?`<div class="cs csc pause-cell"><small>${bs.map(b=>`Pausa ${esc(b.start)}–${esc(b.end)}`).join('<br>')}</small></div>`:'<div class="cs csc pause-cell"><small>—</small></div>'}
+  }
+ }
+ el.innerHTML=h;
+}
 
 function schoolTeacherNames(){
-  return (schoolData.teachers||[])
-    .map(t=>typeof t==='string'?t:(t&&t.name)||'')
-    .map(cleanCell)
-    .filter(Boolean);
+  return window.OrarioSchoolTeacherMatch.teacherNames(schoolData.teachers,schoolData.entries);
 }
 function schoolTeacherMatch(){
   const teachers=schoolTeacherNames();
@@ -1085,7 +1102,7 @@ function teacherLabelContains(label,officialName){
   return new RegExp(`(^|\\s|\\+|\\/|&|;)${escaped}(?=$|\\s|\\+|\\/|&|;)`,'i').test(whole);
 }
 function schoolTeacherEntries(name){
-  return (schoolData.entries||[]).filter(e=>teacherLabelContains(e.teacher,name));
+  return window.OrarioSchoolTeacherMatch.teacherEntries(schoolData.entries,name);
 }
 function renderSchoolPersonalImport(){
   const box=document.getElementById('schoolPersonalImport');
@@ -1199,7 +1216,7 @@ function renderSchoolUpdateNotice(){
  boxes.forEach(box=>box.classList.remove('hidden'));
 }
 function renderMyClasses(){const classes=myClasses();if(!activeMyClass||!classes.some(c=>sameClass(c,activeMyClass)))activeMyClass=classes[0]||'';myClassChips.innerHTML=classes.map(c=>`<button class="classchip ${sameClass(c,activeMyClass)?'active':''}" data-myclass="${esc(c)}">${esc(c)}</button>`).join('');myClassChips.querySelectorAll('[data-myclass]').forEach(b=>b.onclick=()=>{activeMyClass=b.dataset.myclass;renderMyClasses()});renderClassSchedule(myClassSchedule,activeMyClass);myClassesEmpty.classList.toggle('hidden',schoolData.entries.length>0)}
-function renderSchool(){refreshSchoolFilters();linkedSchoolName.value=state.meta.school||'';schoolCodeInput.value=state.meta.schoolCode||'';schoolRoleInput.value=state.meta.schoolRole||'teacher';const roleNames={teacher:'Docente',coordinator:'Referente orario',admin:'Amministratore scuola'};schoolRoleBadge.textContent=roleNames[state.meta.schoolRole||'teacher'];schoolConnectionInfo.innerHTML=state.meta.schoolCode?`Collegato a <strong>${esc(state.meta.school||'scuola')}</strong> · codice <span class="school-code">${esc(state.meta.schoolCode)}</span>`:'Nessuna scuola collegata tramite codice.';schoolTeachersCount.textContent=schoolData.teachers.length;schoolClassesCount.textContent=schoolClasses().length;schoolEntriesCount.textContent=schoolData.entries.length;schoolSourceInfo.textContent=schoolCloudError?'Sincronizzazione cloud non riuscita: '+schoolCloudError:!schoolCloudVerified&&schoolData.entries.length?'Copia locale non verificata nello storage della scuola. Non usarla come orario ufficiale.':schoolData.source?`Orario condiviso: ${schoolData.source} · ${schoolData.loadedAt}${schoolData.cloudUpdatedAt?' · cloud '+new Date(schoolData.cloudUpdatedAt).toLocaleString('it-IT'):''}`:(schoolCloudReady?'Scuola collegata, ma nessun orario generale è attualmente pubblicato. L’amministratore della scuola deve caricare e pubblicare l’Excel ufficiale.':'Nessun orario scuola caricato.');schoolRoleInput.disabled=true;const linked=!!(schoolCloudReady&&state.meta.schoolCode);connectSchoolBtn.disabled=linked;connectSchoolBtn.textContent=linked?'✓ Scuola collegata':'Collega scuola';linkedSchoolName.readOnly=linked;schoolCodeInput.readOnly=linked;schoolUploadBtn.disabled=!window.OrarioSchoolPermissions.canManageSchool(state.meta.schoolRole);schoolHoursBtn.disabled=!(linked&&schoolCloudVerified&&schoolData.entries.length&&['admin','coordinator'].includes(state.meta.schoolRole||''));renderSchoolPersonalImport();renderSchoolUpdateNotice();const q=normText(schoolSearch.value),tf=schoolTeacherFilter.value,cf=schoolClassFilter.value,df=schoolDayFilter.value;schoolModeClass.classList.toggle('active',schoolMode==='class');schoolModeTeacher.classList.toggle('active',schoolMode==='teacher');schoolClassScheduleWrap.classList.toggle('hidden',schoolMode!=='class'||!cf);const table=schoolTableBody.closest('.scroll');table.classList.toggle('hidden',schoolMode==='class'&&!!cf);if(schoolMode==='class'&&cf){renderClassSchedule(schoolClassSchedule,cf)}else{let rows=schoolData.entries.filter(e=>(!tf||e.teacher===tf)&&(!cf||sameClass(e.activity,cf))&&(!df||dayLabel(e.day)===df)&&(!q||normText(e.teacher+' '+e.subject+' '+e.activity).includes(q)));rows.sort((a,b)=>a.day-b.day||a.period-b.period||a.teacher.localeCompare(b.teacher,'it'));schoolTableBody.innerHTML=rows.slice(0,1000).map(e=>`<tr><td>${esc(dayLabel(e.day))}</td><td>${e.period}ª<br><small>${esc(schoolTime(e.day,e.period-1))}</small></td><td><strong>${esc(e.teacher)}</strong></td><td>${esc(e.subject||'—')}</td><td><span class="chip">${esc(e.activity)}</span></td></tr>`).join('');if(schoolData.entries.length&&!rows.length)schoolTableBody.innerHTML='<tr><td colspan="5" class="school-empty">Nessun risultato con questi filtri.</td></tr>'}schoolEmpty.classList.toggle('hidden',schoolData.entries.length>0)}
+function renderSchool(){refreshSchoolFilters();linkedSchoolName.value=state.meta.school||'';schoolCodeInput.value=state.meta.schoolCode||'';schoolRoleInput.value=state.meta.schoolRole||'teacher';const roleNames={teacher:'Docente',coordinator:'Referente orario',admin:'Amministratore scuola'};schoolRoleBadge.textContent=roleNames[state.meta.schoolRole||'teacher'];schoolConnectionInfo.innerHTML=state.meta.schoolCode?`Collegato a <strong>${esc(state.meta.school||'scuola')}</strong> · codice <span class="school-code">${esc(state.meta.schoolCode)}</span>`:'Nessuna scuola collegata tramite codice.';schoolTeachersCount.textContent=schoolData.teachers.length;schoolClassesCount.textContent=schoolClasses().length;schoolEntriesCount.textContent=schoolData.entries.length;schoolSourceInfo.textContent=schoolCloudError?'Sincronizzazione cloud non riuscita: '+schoolCloudError:!schoolCloudVerified&&schoolData.entries.length?'Copia locale non verificata nello storage della scuola. Non usarla come orario ufficiale.':schoolData.source?`Orario condiviso: ${schoolData.source} · ${schoolData.loadedAt}${schoolData.cloudUpdatedAt?' · cloud '+new Date(schoolData.cloudUpdatedAt).toLocaleString('it-IT'):''}`:(schoolCloudReady?'Scuola collegata, ma nessun orario generale è attualmente pubblicato. L’amministratore della scuola deve caricare e pubblicare l’Excel ufficiale.':'Nessun orario scuola caricato.');schoolRoleInput.disabled=true;const linked=!!(schoolCloudReady&&state.meta.schoolCode);connectSchoolBtn.disabled=linked;connectSchoolBtn.textContent=linked?'✓ Scuola collegata':'Collega scuola';linkedSchoolName.readOnly=linked;schoolCodeInput.readOnly=linked;schoolUploadBtn.disabled=!window.OrarioSchoolPermissions.canManageSchool(state.meta.schoolRole);schoolHoursBtn.disabled=!(linked&&schoolCloudVerified&&schoolData.entries.length&&['admin','coordinator'].includes(state.meta.schoolRole||''));renderSchoolPersonalImport();renderSchoolUpdateNotice();const q=normText(schoolSearch.value),tf=schoolTeacherFilter.value,cf=schoolClassFilter.value,df=schoolDayFilter.value;schoolModeClass.classList.toggle('active',schoolMode==='class');schoolModeTeacher.classList.toggle('active',schoolMode==='teacher');schoolClassScheduleWrap.classList.toggle('hidden',schoolMode!=='class'||!cf);const table=schoolTableBody.closest('.scroll');table.classList.toggle('hidden',schoolMode==='class'&&!!cf);if(schoolMode==='class'&&cf){renderClassSchedule(schoolClassSchedule,cf)}else{let rows=schoolData.entries.filter(e=>(!tf||window.OrarioSchoolTeacherMatch.teacherEntries([e],tf).length>0)&&(!cf||sameClass(e.activity,cf))&&(!df||dayLabel(e.day)===df)&&(!q||normText(e.teacher+' '+e.subject+' '+e.activity).includes(q)));rows.sort((a,b)=>a.day-b.day||a.period-b.period||a.teacher.localeCompare(b.teacher,'it'));schoolTableBody.innerHTML=rows.slice(0,1000).map(e=>`<tr><td>${esc(dayLabel(e.day))}</td><td>${e.period}ª<br><small>${esc(schoolTime(e.day,e.period-1))}</small></td><td><strong>${esc(e.teacher)}</strong></td><td>${esc(e.subject||'—')}</td><td><span class="chip">${esc(e.activity)}</span></td></tr>`).join('');if(schoolData.entries.length&&!rows.length)schoolTableBody.innerHTML='<tr><td colspan="5" class="school-empty">Nessun risultato con questi filtri.</td></tr>'}schoolEmpty.classList.toggle('hidden',schoolData.entries.length>0)}
 function renderSchoolManagementUI(){
  const authorized=window.OrarioSchoolPermissions.canManageSchool(state.meta.schoolRole);
  schoolPortalNavBtn.classList.toggle('hidden',!authorized);
@@ -1352,10 +1369,10 @@ async function auditSchoolStorage(){
     }else if(data.scheduleStatus==='missing'){
       schoolCloudVerified=false;schoolCloudError='';
       const attached=await downloadAccreditationSchedule();
-      if(attached&&confirm(`Ho trovato “${attached.name}”, allegato durante l’accreditamento. Vuoi analizzarlo e pubblicarlo ora come orario ufficiale di ${m.code}?`)){
-        schoolStorageAuditInfo.textContent='Analisi dell’orario allegato all’accreditamento…';
-        await publishSchoolScheduleFile(attached);
-        schoolStorageAuditInfo.textContent=`Orario recuperato dall’accreditamento e pubblicato per ${m.code}.`;
+      if(attached){
+        schoolStorageAuditInfo.textContent='Allegato disponibile. Analisi in corso…';
+        await previewSchoolSchedule(attached);
+        schoolStorageAuditInfo.textContent='Allegato analizzato. Controlla i risultati prima della pubblicazione.';
       }else{
         schoolStorageAuditInfo.textContent=`Nessun orario ufficiale presente nello storage del sito per ${m.code}.${attached?' È disponibile l’allegato dell’accreditamento.':' Puoi caricare il primo orario.'}`;
         await loadSchoolManagement();
@@ -1405,7 +1422,45 @@ async function publishSchoolScheduleFile(selectedFile){
  }catch(err){if(!savedToCloud)schoolData=previous;else{schoolCloudVerified=false;schoolCloudError=err.message||'Rilettura cloud non disponibile'}renderSchool();alert(err.message||'Errore durante l’importazione')}
  finally{schoolUploadBtn.disabled=false;renderSchoolManagementUI();schoolFile.value=''}
 }
-schoolFile.onchange=async event=>{const selectedFile=event.target.files[0];if(selectedFile)await publishSchoolScheduleFile(selectedFile)};
+let reviewedSchoolFile=null,reviewedSchoolData=null;
+const reviewElement=id=>document.getElementById(id);
+function renderSchoolImportReview(){
+ const rows=reviewElement('schoolImportReviewRows'),filter=reviewElement('schoolImportReviewTeacher').value;
+ const entries=reviewedSchoolData?.entries||[];
+ const visible=filter?window.OrarioSchoolTeacherMatch.teacherEntries(entries,filter):entries;
+ rows.innerHTML=visible.slice(0,2000).map(e=>`<tr><td>${esc(dayLabel(e.day))}</td><td>${esc(e.period)}</td><td>${esc(window.OrarioSchoolTeacherMatch.namesForEntry(e).join(' + '))}</td><td>${esc(e.subject||'—')}</td><td>${esc(e.activity||'—')}</td></tr>`).join('')||'<tr><td colspan="5">Nessun risultato.</td></tr>';
+ const data=reviewedSchoolData, names=window.OrarioSchoolTeacherMatch.teacherNames(data?.teachers,entries);
+ const co=entries.filter(e=>window.OrarioSchoolTeacherMatch.namesForEntry(e).length>1).length;
+ reviewElement('schoolImportReviewSummary').textContent=`${data?.source||''} · ${names.length} docenti · ${entries.length} impegni · ${co} righe con compresenza · ${data?.failures?.length||0} pagine con errori. ${visible.length>2000?'Mostrate le prime 2000 righe, usa il filtro.':''} Nessun dato pubblicato da questa verifica.`;
+}
+async function previewSchoolSchedule(file){
+ if(!window.OrarioSchoolPermissions.canManageSchool(state.meta.schoolRole))throw new Error('Permessi insufficienti.');
+ reviewedSchoolFile=null;reviewedSchoolData=null;reviewElement('schoolImportReview').classList.add('hidden');
+ let data;const previousLabel=schoolUploadBtn.textContent;
+ try{data=await dispatchSchoolScheduleFile(file)}finally{schoolUploadBtn.textContent=previousLabel}
+ if(!data.entries?.length)throw new Error('Nessun impegno riconosciuto nel file.');
+ reviewedSchoolFile=file;reviewedSchoolData=data;
+ const select=reviewElement('schoolImportReviewTeacher');
+ select.innerHTML='<option value="">Tutti i docenti</option>'+window.OrarioSchoolTeacherMatch.teacherNames(data.teachers,data.entries).sort((a,b)=>a.localeCompare(b,'it')).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+ renderSchoolImportReview();reviewElement('schoolImportReview').classList.remove('hidden');
+ reviewElement('schoolImportReview').scrollIntoView({block:'start',behavior:'smooth'});
+}
+reviewElement('schoolImportReviewTeacher').onchange=renderSchoolImportReview;
+reviewElement('reviewAttachedScheduleBtn').onclick=async()=>{
+ const b=reviewElement('reviewAttachedScheduleBtn');b.disabled=true;
+ try{const file=await downloadAccreditationSchedule();if(!file)throw new Error('Allegato non disponibile. Seleziona il file dal dispositivo.');await previewSchoolSchedule(file)}
+ catch(e){alert(e.message)}finally{b.disabled=false}
+};
+reviewElement('cancelReviewedScheduleBtn').onclick=()=>{reviewedSchoolFile=null;reviewedSchoolData=null;reviewElement('schoolImportReview').classList.add('hidden')};
+reviewElement('publishReviewedScheduleBtn').onclick=async()=>{
+ if(!reviewedSchoolFile||!confirm('Pubblicare questo orario come ufficiale per la scuola? Eventuali dati già pubblicati saranno sostituiti.'))return;
+ const file=reviewedSchoolFile;reviewElement('publishReviewedScheduleBtn').disabled=true;
+ try{await publishSchoolScheduleFile(file)}finally{reviewElement('publishReviewedScheduleBtn').disabled=false}
+};
+schoolFile.onchange=async event=>{
+ const selectedFile=event.target.files[0];event.target.value='';
+ if(selectedFile)try{await previewSchoolSchedule(selectedFile)}catch(e){alert(e.message)}
+};
 document.getElementById('importMySchoolScheduleBtn').onclick=importMySchoolSchedule;
 document.getElementById('schoolOfficialTeacherSelect').onchange=async e=>{
   state.meta.schoolTeacherName=cleanCell(e.target.value||'');
