@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo scuole · Orario Docente</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6fc;color:#10233f;font:16px system-ui}main{max-width:980px;margin:auto;padding:20px}a{color:#143d78}.hero,.card{border-radius:20px;padding:22px;margin:16px 0}.hero{background:#0b2a5b;color:white}.card{background:white;border:1px solid #dbe5f0}select,button{font:inherit;padding:10px;border:1px solid #cbd7e4;border-radius:10px;background:white;color:#10233f}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs .on{background:#0b2a5b;color:white}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}.day{background:#eef4fb;border-radius:12px;padding:12px}.slot{padding:9px 0;border-top:1px solid #d2dfed}.slot small{display:block;color:#52657e}.muted{color:#52657e}
+</style></head><body><main>
+<a href="/scuole.html">← Portale scuole</a>
+<section class="hero"><small>DEMO · DATI INVENTATI</small><h1>Orario Docente per la scuola</h1><p>Esplora un esempio di orario per classe e per docente. Le selezioni restano sul dispositivo.</p></section>
+<section class="card"><div class="tabs"><button id="classTab" class="on">Orario classe</button><button id="teacherTab">Orario docente</button></div>
+<p><label id="selectLabel" for="selection">Classe</label> <select id="selection"></select></p>
+<div id="schedule" class="grid"></div></section>
+<section class="card"><h2>Vuoi provarlo nella tua scuola?</h2><p>Il referente può richiedere 30 giorni di prova gratuita.</p><a href="/scuole.html">Richiedi l’accreditamento</a></section>
+<script>
+const days=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì'];
+const rows=[
+ [0,1,'1A','Matematica',['Prof. Rossi']], [0,1,'1B','Laboratorio',['Prof. Bianchi','Prof. Verdi']],
+ [1,1,'1A','Italiano',['Prof.ssa Neri']], [1,2,'1B','Matematica',['Prof. Rossi']],
+ [2,1,'1A','Laboratorio',['Prof. Bianchi','Prof. Verdi']], [2,2,'1B','Italiano',['Prof.ssa Neri']],
+ [3,1,'1B','Laboratorio',['Prof. Bianchi']], [3,2,'1A','Matematica',['Prof. Rossi']],
+ [4,1,'1A','Laboratorio',['Prof. Bianchi']], [4,2,'1B','Italiano',['Prof.ssa Neri']]
+];
+let mode='class';const sel=document.getElementById('selection'),out=document.getElementById('schedule');
+function update(){
+ const names=mode==='class'?['1A','1B']:[...new Set(rows.flatMap(r=>r[4]))].sort();
+ sel.replaceChildren(...names.map(n=>new Option(n,n)));
+ document.getElementById('selectLabel').textContent=mode==='class'?'Classe':'Docente';
+ document.getElementById('classTab').classList.toggle('on',mode==='class');document.getElementById('teacherTab').classList.toggle('on',mode==='teacher');render();
+}
+function render(){
+ out.replaceChildren();
+ days.forEach((day,d)=>{
+  const box=document.createElement('section');box.className='day';const title=document.createElement('strong');title.textContent=day;box.append(title);
+  const slots=rows.filter(r=>r[0]===d&&(mode==='class'?r[2]===sel.value:r[4].includes(sel.value))).sort((a,b)=>a[1]-b[1]);
+  if(!slots.length){const p=document.createElement('p');p.className='muted';p.textContent='Nessun impegno';box.append(p)}
+  slots.forEach(r=>{const p=document.createElement('div');p.className='slot';p.textContent=r[1]+'ª ora · '+r[3];const small=document.createElement('small');small.textContent=r[2]+' · '+r[4].join(' + ');p.append(small);box.append(p)});out.append(box);
+ });
+}
+document.getElementById('classTab').onclick=()=>{mode='class';update()};document.getElementById('teacherTab').onclick=()=>{mode='teacher';update()};sel.onchange=render;update();
+</script></main></body></html>

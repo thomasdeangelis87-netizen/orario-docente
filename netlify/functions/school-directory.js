@@ -1,5 +1,7 @@
 import {json,currentUser,getJSON,listKeys} from './_lib.js';
 
+import {commercialKey,canUseCommercial} from './_school_commercial.js';
+
 export default async (req,context)=>{
  try{
   if(req.method!=='GET')return json(405,{error:'Metodo non consentito'});
@@ -21,6 +23,7 @@ export default async (req,context)=>{
   for(const code of codes.slice(0,2000)){
    const school=await getJSON(`schools/${code}`);
    if(!school||school.status!=='active')continue;
+   if(school.commercialManaged&&!canUseCommercial(school,await getJSON(commercialKey(code))))continue;
    const searchable=[school.name,school.mechanicalCode,school.city,school.province].join(' ').toLocaleLowerCase('it');
    if(query&&!searchable.includes(query))continue;
    // Invite codes must not be disclosed to a teacher browsing the directory.

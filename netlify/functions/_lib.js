@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import {mayClaimLegacy} from './_member_ops.js';
+import {commercialKey,canUseCommercial} from './_school_commercial.js';
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), {
@@ -120,6 +121,10 @@ async function requireMember(user, roles=[]){
   if(membership.status!=='active'||roles.length && !roles.includes(membership.role)) return {error:json(403,{error:'Permessi insufficienti.'})};
   const school=await getJSON(`schools/${normalizeCode(membership.code)}`);
   if(!school || school.status!=='active') return {error:json(403,{error:'Scuola non attiva.'})};
+  if(school.commercialManaged){
+    const license=await getJSON(commercialKey(school.code));
+    if(!canUseCommercial(school,license))return {error:json(402,{error:'Prova scaduta o abbonamento non attivo. Contatta il referente della scuola.',commercialStatus:true})};
+  }
   return {membership:{...membership,code:normalizeCode(membership.code)},school};
 }
 

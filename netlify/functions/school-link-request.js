@@ -1,6 +1,9 @@
 import {json,currentUser,getMembership,setMembership,getJSON,setJSON,normalizeCode,normalizeEmail} from './_lib.js';
 
+import {commercialKey,canUseCommercial} from './_school_commercial.js';
+
 async function connectSelectedSchool({user,school,request}){
+ if(school.commercialManaged&&!canUseCommercial(school,await getJSON(commercialKey(school.code))))return null;
  const code=normalizeCode(request.code),email=normalizeEmail(user.email);
  const now=new Date().toISOString();
  const membership={userId:user.id,email,code,role:'teacher',status:'active',joinedAt:now,assignedBy:'self-service-school-directory',displayName:request.displayName};
@@ -48,6 +51,8 @@ export default async(req,context)=>{
   const code=normalizeCode(body.schoolId);
   const school=await getJSON(`schools/${code}`);
   if(!code||!school||school.status!=='active')return json(404,{error:'Scuola non accreditata'});
+  if(school.commercialManaged&&!canUseCommercial(school,await getJSON(commercialKey(code))))
+   return json(402,{error:'Abbonamento scuola non attivo.'});
   const membership=await getMembership(user);
   if(membership?.status==='active')return json(409,{error:'Account già collegato a una scuola'});
   const old=await getJSON(requestKey);
@@ -55,7 +60,8 @@ export default async(req,context)=>{
    const oldCode=normalizeCode(old.code),oldSchool=await getJSON(`schools/${oldCode}`);
    if(oldSchool?.status==='active'){
     const connected=await connectSelectedSchool({user,school:oldSchool,request:old});
-    return json(200,{ok:true,connected:true,...connected});
+    if(connected)return json(200,{ok:true,connected:true,...connected});
+    return json(402,{error:'Abbonamento scuola non attivo.'});
    }
   }
   const request={userId:user.id,email:normalizeEmail(user.email),code,schoolName:school.name,status:'pending',displayName:String(body.displayName||'').trim().slice(0,120),requestedAt:new Date().toISOString()};

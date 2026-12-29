@@ -79,6 +79,9 @@ button,input,select{font:inherit}.hidden{display:none!important}.app{max-width:1
 </style>
 </head>
 <body>
+<div id="commercialAccessNotice" hidden style="background:#fff4d6;color:#49380b;padding:12px;text-align:center">
+  Il servizio scuola richiede una licenza attiva. <a href="/scuole.html#abbonamento">Consulta lo stato e richiedi il rinnovo</a>
+</div>
 <div id="buildVersion" class="build-version">PR #21 · v16.14.2</div>
 <section id="bootView" class="auth-shell" role="status" aria-live="polite">
   <div class="auth-card"><div class="brand"><div class="brandmark">📅</div><strong>ORARIO DOCENTE</strong></div><p>Verifica accesso…</p></div>
@@ -597,6 +600,7 @@ async function loadSchoolCloud({showError=false,saveProfile=true}={}){
     try{
       const data=await apiCall('school-schedule');
       if(currentUser?.id!==accountId)return false;
+      document.getElementById('commercialAccessNotice').hidden=true;
       schoolCloudReady=true;
       schoolCloudError='';
       const m=data.membership||{},sc=data.school||{};
@@ -632,6 +636,7 @@ async function loadSchoolCloud({showError=false,saveProfile=true}={}){
   schoolCloudVerified=false;schoolAuditStatus='unknown';
   const msg=String(lastError?.message||'Errore nel caricamento della scuola');
   schoolCloudError=msg;
+  document.getElementById('commercialAccessNotice').hidden=lastError?.status!==402;
   if(!/non collegato|not found|404/i.test(msg))console.warn('Cloud scuola:',msg);
   if(showError)alert(msg);
   renderSchool();

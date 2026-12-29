@@ -25,7 +25,7 @@ export function schoolEmailConfiguration(){
   };
 }
 
-export async function sendSchoolApprovalEmail({to, schoolName, schoolCode, contactName='',accountLinked=true}) {
+export async function sendSchoolApprovalEmail({to, schoolName, schoolCode, contactName='',accountLinked=true,commercialMode='',trialEndsAt='',validUntil=''}) {
   const apiKey=env('BREVO_API_KEY');
   if(!apiKey) throw new SchoolEmailError('email_provider_not_configured','Servizio email non configurato su Netlify');
   if(!String(to||'').includes('@'))throw new SchoolEmailError('invalid_recipient','Indirizzo email destinatario non valido');
@@ -47,13 +47,14 @@ export async function sendSchoolApprovalEmail({to, schoolName, schoolCode, conta
       <div style="background:#fff;border:1px solid #dfe7f0;border-top:0;border-radius:0 0 18px 18px;padding:26px">
         <p>${greeting}</p>
         <p>la richiesta di accreditamento per <strong>${safeSchool}</strong> è stata approvata.</p>
-        <p>${accountLinked
+        <p>${commercialMode==='quote'?'La richiesta di preventivo è stata registrata.':accountLinked
           ? 'Il tuo account è già stato associato alla scuola con ruolo di <strong>Amministratore</strong>: non devi inserire il codice per amministrarla.'
           : 'L’accreditamento è attivo. Completa la conferma del tuo account e accedi con questo indirizzo; il codice resta disponibile per il collegamento alla scuola.'}</p>
         <div style="background:#eef4fb;border-radius:14px;padding:18px;margin:22px 0;text-align:center">
           <div style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#5d6f86">Codice scuola</div>
           <div style="font-size:30px;font-weight:700;margin-top:7px">${safeCode}</div>
         </div>
+        ${validUntil?'<p>Abbonamento annuale attivo fino al <strong>'+escapeHtml(new Date(validUntil).toLocaleDateString('it-IT',{timeZone:'Europe/Rome'}))+'</strong>.</p>':commercialMode==='quote'?'<p>La richiesta di preventivo è registrata. L’accesso al servizio sarà attivato dopo la conferma dell’ordine.</p>':trialEndsAt?'<p>La prova gratuita di 30 giorni è attiva fino al <strong>'+escapeHtml(new Date(trialEndsAt).toLocaleDateString('it-IT',{timeZone:'Europe/Rome'}))+'</strong>.</p>':''}
         <p>Puoi accedere a <a href="https://orariodocente.it/" style="color:#0b2a5b;font-weight:700">orariodocente.it</a> con lo stesso account utilizzato per l'accreditamento.</p>
         <p>Il codice scuola può essere comunicato ai docenti autorizzati che devono collegarsi all'istituto.</p>
         <p style="margin-top:26px">Cordiali saluti,<br><strong>Orario Docente</strong></p>

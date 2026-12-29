@@ -52,6 +52,10 @@ body{font-family:Inter,system-ui;background:#f4f8fc;color:#10233f;margin:0}
   </div>
 
   <div class="card">
+    <div class="toolbar" style="justify-content:space-between"><div><h2>Prove e abbonamenti</h2><p class="meta">Attiva dopo l’ordine formalizzato. I dati scolastici vengono conservati alla scadenza.</p></div><button id="commercialRefresh" class="btn primary">Aggiorna abbonamenti</button></div>
+    <p id="commercialMsg" class="meta"></p><div id="commercialList"></div>
+  </div>
+  <div class="card">
     <h2>Richieste cambio account scuola</h2>
     <p class="meta">Il codice scuola resta invariato. Approvando si collega il nuovo ID Identity come docente; il vecchio profilo e l’orario personale non vengono trasferiti.</p>
     <div id="accountChangeRequests"></div>
@@ -106,10 +110,11 @@ function render(items){
         ${esc(r.city||'')}${r.province?' ('+esc(r.province)+')':''}<br>
         Referente: ${esc([r.contactFirstName,r.contactLastName].filter(Boolean).join(' '))} · ${esc(r.contactRole||'')}<br>
         Account: <strong>${esc(r.accountEmail||'')}</strong><br>
+        Richiesta: ${r.commercialMode==='quote'?'Preventivo':'Prova gratuita 30 giorni'}<br>
         Richiesta: ${esc(r.createdAt||'')}
       </div>
       <div class="row" style="margin-top:12px">
-        <button class="btn primary" data-approve="${esc(r.id)}">Approva, genera codice e invia email</button>
+        <button class="btn primary" data-approve="${esc(r.id)}">Approva e attiva richiesta</button>
         <button class="btn danger" data-reject="${esc(r.id)}">Rifiuta richiesta</button>
       </div>
     </div>`;
@@ -129,7 +134,7 @@ function render(items){
       const delivery=d.emailSent
         ? '\nEmail informativa inviata correttamente.'
         : '\nLa scuola e l’account restano attivi, ma l’email informativa non è stata inviata: '+(d.emailError||'servizio email non disponibile')+'. Puoi riprovare con “Reinvia email”.';
-      alert('Scuola approvata. Codice scuola: '+d.school.code+association+delivery);
+      alert('Richiesta approvata. Codice scuola: '+d.school.code+association+delivery);
       await refresh();await schoolsRefresh();
     }catch(e){alert('Errore: '+(e?.message||e));b.disabled=false;b.textContent='Approva e genera codice scuola';}
   });
@@ -225,7 +230,7 @@ $('adminLoginBtn').onclick=async()=>{
     await api('/.netlify/functions/school-accreditation?verify-key');
     $('loginPanel').classList.add('hidden');
     $('dashboard').classList.remove('hidden');
-    await Promise.all([refresh(),schoolsRefresh()]);
+    await Promise.all([refresh(),schoolsRefresh(),window.commercialRefresh?.()]);
   }catch(e){
     adminKey='';
     $('loginMsg').textContent='⚠️ '+(e?.message||e);
@@ -263,4 +268,5 @@ $('createBtn').onclick=async()=>{
   }catch(e){m.className='note';m.textContent='⚠️ '+(e?.message||e);}
 };
 </script>
+<script src="/admin-commercial.js?v=16.14.8"></script>
 </body></html>
