@@ -1387,8 +1387,8 @@ async function auditSchoolStorage(){
   }
 }
 async function downloadAccreditationSchedule(){
- const token=await currentUser.jwt();
- const response=await fetch('/.netlify/functions/school-accreditation-schedule',{headers:{'Authorization':'Bearer '+token,'X-Orario-Identity':token},cache:'no-store'});
+ if(!currentUser)throw new Error('Accesso richiesto.');
+ const response=await fetch('/.netlify/functions/school-accreditation-schedule',{headers:authenticatedHeaders(),credentials:'omit',cache:'no-store'});
  if(!response.ok){
   let detail={};try{detail=await response.json()}catch{}
   throw new Error(detail.error||`Recupero allegato non riuscito (HTTP ${response.status}).`);
