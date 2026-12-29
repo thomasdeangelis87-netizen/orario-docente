@@ -50,3 +50,23 @@ test('riconosce export Index Education con solo cognome e suffisso EDT numerico'
  assert.equal(result.teachers[0].name,'RAIOLA');
  assert.ok(result.entries.length>0);
 });
+
+test('analizza tutte le pagine individuali e conserva i compresenti',async()=>{
+ const {parseAllSchoolPdfPages}=await import('../pdf-layout-parser.js');
+ const pages=[page(1,'ROSSI MARIO','Italiano'),page(2,'BIANCHI ANNA','Matematica'),page(3,'ROSSI MARIO','Cucina')];
+ const result=parseAllSchoolPdfPages(pages,{maxPeriods:10});
+ assert.equal(result.pagesAnalyzed,3);
+ assert.equal(result.entries.filter(e=>e.teacher==='ROSSI MARIO').length,2);
+ assert.deepEqual(result.entries[0].coTeachers,['ROSSI M.']);
+});
+test('segnala pagine di orario non riconosciute',async()=>{
+ const {parseAllSchoolPdfPages}=await import('../pdf-layout-parser.js');
+ const unknown=page(2,'','');unknown.items=unknown.items.filter(i=>i.y!==35);
+ const result=parseAllSchoolPdfPages([page(1,'ROSSI MARIO','Italiano'),unknown]);
+ assert.deepEqual(result.unrecognizedPages,[2]);
+});
+test('segnala pagine senza testo che potrebbero essere scansioni',async()=>{
+ const {parseAllSchoolPdfPages}=await import('../pdf-layout-parser.js');
+ const result=parseAllSchoolPdfPages([page(1,'ROSSI MARIO','Italiano'),{number:2,width:600,height:400,items:[]}]);
+ assert.deepEqual(result.unrecognizedPages,[2]);
+});
