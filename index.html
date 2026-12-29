@@ -26,10 +26,10 @@
 <script src="/schedule-file-type.js?v=16.10.0"></script>
 <script src="/school-upload-dispatcher.js?v=16.10.0"></script>
 <script src="/school-update.js?v=16.10.0"></script>
-<script src="/school-teacher-match.js?v=16.14.3"></script>
+<script src="/school-teacher-match.js?v=16.14.6"></script>
 <script src="/school-excel-audit.js?v=16.14.4"></script>
-<script src="/school-personal-sheet.js?v=16.14.4"></script>
-<script src="/personal-slot-editor.js?v=16.14.5"></script>
+<script src="/school-personal-sheet.js?v=16.14.6"></script>
+<script src="/personal-slot-editor.js?v=16.14.6"></script>
 <script src="/school-hours-sync.js?v=16.10.19"></script>
 <script src="/school-permissions.js?v=16.10.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
@@ -231,7 +231,7 @@ button,input,select{font:inherit}.hidden{display:none!important}.app{max-width:1
             </div>
             <button class="btn primary" id="importMySchoolScheduleBtn">⬇️ Importa il mio orario dalla scuola</button>
           </div>
-          <div class="admin-note" style="margin-top:8px">Seleziona come compare il tuo nome nell’orario ufficiale della scuola. Verranno importate anche le ore in <strong>compresenza</strong> in cui il tuo nome compare insieme a un altro docente.</div>
+          <div class="admin-note" style="margin-top:8px">Seleziona il tuo nome per importare l’orario personale. Verranno importate anche le ore in <strong>compresenza</strong> in cui il tuo nome compare insieme a un altro docente.</div>
         </div>
       </div>
       <div class="school-summary"><div class="stat"><strong id="schoolTeachersCount">0</strong><span>docenti</span></div><div class="stat"><strong id="schoolClassesCount">0</strong><span>classi / attività</span></div><div class="stat"><strong id="schoolEntriesCount">0</strong><span>impegni</span></div></div>
@@ -976,33 +976,36 @@ function parseClassSheets(wb,fileName){
  const entries=classCells.filter(x=>x.teacher).map(x=>({teacher:x.teacher,subject:x.subject,day:x.day,period:x.period,time:x.time,activity:x.className,sourceLines:x.subject?[x.subject]:[]}));const tm=new Map();entries.forEach(e=>{const k=normText(e.teacher);if(!tm.has(k))tm.set(k,{name:e.teacher,subject:e.subject})});const detected=Math.min(MAX_PERIODS,Math.max(1,...classCells.map(x=>x.period)));return{source:`${fileName} · ${teacherSheet.name} + ${subjectSheet.name}`,loadedAt:new Date().toLocaleString('it-IT'),teachers:[...tm.values()],entries,classCells,maxPeriods:Math.max(6,detected)};
 }
 async function importWholeSchoolPdf(file){
-  const pages=await readIndexEducationPdf(file,text=>{schoolUploadBtn.textContent=text});
-  const {parseIndexEducationSchoolPages,parseTeacherMatrixSchoolPages}=await import('/pdf-layout-parser.js');
-  let parsed,format='Index Education';
-  try{parsed=parseIndexEducationSchoolPages(pages,{maxPeriods:MAX_PERIODS})}
-  catch(indexError){
-    if(!/intestazioni dei docenti/i.test(String(indexError?.message||'')))throw indexError;
-    parsed=parseTeacherMatrixSchoolPages(pages,{maxPeriods:MAX_PERIODS});format='matrice docenti';
-  }
-  return{...parsed,importFormat:'pdf',source:`${file.name} · PDF ${format} (${parsed.pagesAnalyzed} pagine analizzate)`,loadedAt:new Date().toLocaleString('it-IT')};
+ const pages=await readIndexEducationPdf(file,text=>{schoolUploadBtn.textContent=text});
+ const {parseAllSchoolPdfPages}=await import('/pdf-layout-parser.js?v=16.14.6');
+ const parsed=window.OrarioSchoolTeacherMatch.canonicalizeSchedule(parseAllSchoolPdfPages(pages,{maxPeriods:MAX_PERIODS}));
+ const warnings=[];
+ if(parsed.failures.length)warnings.push(`Pagine con errori di estrazione · ${parsed.failures.map(f=>f.pageNumber).join(', ')}.`);
+ if(parsed.unrecognizedPages.length)warnings.push(`Pagine di orario non riconosciute · ${parsed.unrecognizedPages.join(', ')}.`);
+ return {...parsed,blockingImportWarnings:warnings,importFormat:'pdf',source:`${file.name} · PDF (${parsed.pagesAnalyzed} pagine esaminate)`,loadedAt:new Date().toLocaleString('it-IT')};
 }
 async function importWholeSchoolExcel(file){
  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
- const warnings=window.OrarioExcelAudit.auditIgnoredSupport(wb.SheetNames.map(name=>({name,rows:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''})})));
- const paired=parseClassSheets(wb,file.name);
- if(paired){
-   const result=window.OrarioPersonalSheet.supplementPersonalClasses(wb.SheetNames.map(name=>({name,rows:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''})})),paired);
-   const review=result.personalClassReview;
-   if(review.added||review.unmatched)warnings.push(`Confronto con il foglio docenti · ${review.added} impegni aggiuntivi proposti · ${review.unmatched} celle con docente da identificare. Verificare le assegnazioni prima di pubblicare.`);
-   return {...result,blockingImportWarnings:warnings};
+ const sheets=wb.SheetNames.map(name=>({name,rows:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''})}));
+ let base=window.OrarioPersonalSheet.flexibleClassSheets(sheets,file.name,MAX_PERIODS)||parseClassSheets(wb,file.name);
+ if(!base){
+  const personalLayouts=sheets.filter(s=>window.OrarioPersonalSheet.personalSheet(s));
+  if(personalLayouts.length)base={source:file.name+' · '+personalLayouts.map(s=>s.name).join(' + '),teachers:[],entries:[],classCells:[],maxPeriods:6};
+  else{
+   for(const sheet of sheets){
+    try{const parsed=parseWholeSchoolRows(sheet.rows,file.name+' · '+sheet.name);if(!base||parsed.entries.length>base.entries.length)base=parsed}catch(e){}
+   }
+   if(base)base.classCells=[];
+  }
  }
- let best=null;for(const name of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''});try{const parsed=parseWholeSchoolRows(rows,file.name+' · '+name);if(!best||parsed.entries.length>best.entries.length)best=parsed}catch(e){}}
- if(!best)throw new Error('Non riesco a riconoscere l’orario completo in questo Excel.');
- best.classCells=[];return {...best,blockingImportWarnings:warnings};
+ if(!base)throw new Error('Non riesco a riconoscere l’orario completo in questo Excel.');
+ const result=window.OrarioPersonalSheet.supplementPersonalClasses(sheets,base);
+ if(!result.entries.length)throw new Error('Non trovo impegni nei fogli docenti.');
+ return {...result,maxPeriods:Math.max(base.maxPeriods||6,...result.entries.map(e=>Number(e.period)||0))};
 }
 async function dispatchSchoolScheduleFile(file){return window.OrarioSchoolUploadDispatcher.dispatchSchoolScheduleUpload(file,{pdf:importWholeSchoolPdf,excel:importWholeSchoolExcel},window.OrarioScheduleFileType.detectScheduleFileKind)}
 function schoolClasses(){const set=new Map();const src=(schoolData.classCells&&schoolData.classCells.length)?schoolData.classCells.map(x=>x.className):schoolData.entries.map(e=>e.activity);src.forEach(a=>{a=cleanCell(a);if(!a||/^D$/i.test(a)||/^LIBERO$/i.test(a))return;const k=canonicalActivity(a);if(!set.has(k))set.set(k,a)});return [...set.values()].sort((a,b)=>a.localeCompare(b,'it',{numeric:true}))}
-function myClasses(){const set=new Map();Object.values(state.slots||{}).forEach(v=>{const a=cleanCell(v&&v[0]);if(!a||/^D$/i.test(a))return;const k=canonicalActivity(a);if(!set.has(k))set.set(k,a)});return [...set.values()]}
+function myClasses(){const set=new Map();Object.values(state.slots||{}).forEach(v=>{const parts=(v?.[2]?.activities||[v&&v[0]]).flatMap(a=>String(a||'').split(' / '));for(const part of parts){const a=cleanCell(part);if(!a||/^D$/i.test(a))continue;const k=canonicalActivity(a);if(!set.has(k))set.set(k,a)}});return [...set.values()]}
 function renderPersonalLegend(){
   const el=document.getElementById('personalLegend');
   if(!el)return;
@@ -1071,52 +1074,12 @@ function schoolTeacherNames(){
   return window.OrarioSchoolTeacherMatch.teacherNames(schoolData.teachers,schoolData.entries);
 }
 function schoolTeacherMatch(){
-  const teachers=schoolTeacherNames();
-  if(!teachers.length)return '';
-
-  // A manual/previous association wins and survives future logins.
-  const saved=cleanCell(state.meta.schoolTeacherName||'');
-  if(saved){
-    const exactSaved=teachers.find(t=>normText(t)===normText(saved));
-    if(exactSaved)return exactSaved;
-  }
-
-  const first=normText(state.meta.firstName||'');
-  const last=normText(state.meta.lastName||'');
-  const teacherField=normText(state.meta.teacher||'');
-  const full=normText([state.meta.firstName||'',state.meta.lastName||''].filter(Boolean).join(' '));
-
-  const variants=new Set([
-    full,
-    teacherField,
-    last&&first?`${last} ${first}`:'',
-    last&&first?`${last} ${first.charAt(0)}.`:'',
-    last&&first?`${last} ${first.charAt(0)}`:'',
-    first&&last?`${first} ${last}`:''
-  ].filter(Boolean));
-
-  let hit=teachers.find(t=>variants.has(normText(t)));
-  if(hit)return hit;
-
-  // Handles labels such as "AMABILE R." for profile "Roberto Amabile".
-  if(last){
-    const initial=first ? first.charAt(0) : '';
-    const candidates=teachers.filter(t=>{
-      const n=normText(t);
-      const surnameOk = n===last || n.startsWith(last+' ') || n.endsWith(' '+last) || n.includes(last+' ');
-      if(!surnameOk)return false;
-      if(!initial)return true;
-      return n===`${last} ${initial}.` || n===`${last} ${initial}` || n.includes(` ${initial}.`) || n.includes(` ${initial} `);
-    });
-    if(candidates.length===1)return candidates[0];
-
-    const surnameOnly=teachers.filter(t=>{
-      const n=normText(t);
-      return n===last || n.startsWith(last+' ') || n.endsWith(' '+last) || n.includes(last+' ');
-    });
-    if(surnameOnly.length===1)return surnameOnly[0];
-  }
-  return '';
+ const teachers=schoolTeacherNames(),saved=cleanCell(state.meta.schoolTeacherName||'');
+ const existing=saved&&teachers.find(t=>normText(t)===normText(saved));
+ if(existing)return existing;
+ return window.OrarioSchoolTeacherMatch.resolveProfileTeacher(teachers,{
+  firstName:state.meta.firstName,lastName:state.meta.lastName,fullName:fullName()
+ });
 }
 function splitTeacherLabel(label){
   return String(label||'')
@@ -1150,6 +1113,7 @@ function teacherLabelContains(label,officialName){
 function schoolTeacherEntries(name){
   return window.OrarioSchoolTeacherMatch.teacherEntries(schoolData.entries,name);
 }
+let schoolAutoImportAttempt='';
 function renderSchoolPersonalImport(){
   const box=document.getElementById('schoolPersonalImport');
   const select=document.getElementById('schoolOfficialTeacherSelect');
@@ -1174,9 +1138,19 @@ function renderSchoolPersonalImport(){
     text.innerHTML=`Docente associato: <strong>${esc(real)}</strong> · ${entries.length} impegni trovati.`;
   }else{
     select.value='';
-    text.textContent='Orario scuola disponibile. Seleziona una sola volta come compare il tuo nome nell’orario ufficiale.';
+    text.textContent='Seleziona il tuo nome nell’orario ufficiale per importare gli impegni nel tuo orario personale.';
   }
   importMySchoolScheduleBtn.disabled=!teachers.length;
+  if(auto&&!state.meta.schoolTeacherName&&!Object.keys(state.slots||{}).length&&schoolTeacherEntries(auto).length){
+    const attempt=[currentUser?.id,state.meta.schoolCode,auto].join('|');
+    if(currentUser?.id&&schoolAutoImportAttempt!==attempt){
+      schoolAutoImportAttempt=attempt;
+      queueMicrotask(()=>{
+        if(currentUser?.id&&schoolCloudVerified&&[currentUser.id,state.meta.schoolCode,auto].join('|')===attempt&&!state.meta.schoolTeacherName&&!Object.keys(state.slots||{}).length)
+          importMySchoolSchedule().catch(e=>console.error('Importazione automatica orario',e));
+      });
+    }
+  }
 }
 async function importMySchoolSchedule(){
   if(!schoolCloudVerified){alert('L’orario condiviso della scuola non è verificato nel cloud. Riprova la sincronizzazione.');return}
@@ -1199,40 +1173,7 @@ async function importMySchoolSchedule(){
   state.meta.schoolScheduleFingerprint=window.OrarioSchoolUpdate.fingerprint(entries);
   state.meta.schoolScheduleUpdatedAt=schoolData.cloudUpdatedAt||'';
   if(schoolData.validFrom){const date=/^\d{4}-\d\d-\d\d$/.test(schoolData.validFrom)?new Date(schoolData.validFrom+'T12:00:00').toLocaleDateString('it-IT'):schoolData.validFrom;state.meta.validFrom=date;state.meta.validFromSource='school'}
-  const slots={}; let maxP=6;
-  entries.forEach(e=>{
-    const d=Number(e.day), p=Number(e.period)-1;
-    if(d>=0&&d<6&&p>=0&&p<MAX_PERIODS){
-      const key=`${d}-${p}`;
-      const activity=cleanCell(e.activity||e.subject||'D');
-      const companions=[...coTeachersFromLabel(e.teacher,teacher),...(Array.isArray(e.coTeachers)?e.coTeachers:[])]
-        .map(cleanCell).filter(name=>name&&normText(name)!==normText(teacher))
-        .filter((name,index,list)=>list.findIndex(other=>normText(other)===normText(name))===index);
-      const subject=cleanCell(e.subject||'');
-      const sourceLines=(Array.isArray(e.sourceLines)?e.sourceLines:[]).map(cleanCell).filter(Boolean);
-
-      if(!slots[key]){
-        slots[key]=[activity,schoolTime(d,p),{coTeachers:[],subjects:[],teacherLabels:[],sourceLines:[]}];
-      }else if(slots[key][0]!==activity && !slots[key][0].split(' / ').some(x=>canonicalActivity(x)===canonicalActivity(activity))){
-        slots[key][0]=slots[key][0]+' / '+activity;
-      }
-
-      const info=slots[key][2]||(slots[key][2]={coTeachers:[],subjects:[],teacherLabels:[],sourceLines:[]});
-      if(!Array.isArray(info.sourceLines))info.sourceLines=[];
-      if(sourceLines.length){const incoming=sourceLines.map(normText).join('\u001f'),existing=info.sourceLines.map(normText).join('\u001f');if(!existing||existing!==incoming)info.sourceLines.push(...sourceLines)}
-      companions.forEach(name=>{
-        if(!info.coTeachers.some(x=>normText(x)===normText(name)))info.coTeachers.push(name);
-      });
-      if(companions.length && subject && !info.subjects.some(x=>normText(x)===normText(subject))){
-        info.subjects.push(subject);
-      }
-      if(companions.length && e.teacher && !info.teacherLabels.includes(e.teacher)){
-        info.teacherLabels.push(e.teacher);
-      }
-
-      maxP=Math.max(maxP,p+1);
-    }
-  });
+  const {slots,maxP}=window.OrarioSchoolTeacherMatch.personalSlotsFromEntries(entries,teacher,(e)=>schoolTime(e.day,e.period-1),MAX_PERIODS);
   state.slots=slots;
   state.meta.maxPeriods=Math.min(MAX_PERIODS,maxP);
   window.OrarioSchoolHoursSync.apply(state,schoolData);
@@ -1513,8 +1454,8 @@ schoolFile.onchange=async event=>{
 };
 document.getElementById('importMySchoolScheduleBtn').onclick=importMySchoolSchedule;
 document.getElementById('schoolOfficialTeacherSelect').onchange=async e=>{
-  state.meta.schoolTeacherName=cleanCell(e.target.value||'');
-  await persistProfileNow();
+  if(!cleanCell(e.target.value))return;
+  try{await importMySchoolSchedule()}catch(error){alert(error.message||'Importazione non riuscita.')}
   renderSchoolPersonalImport();
 };
 function showPendingSchoolChanges(){
@@ -1558,9 +1499,40 @@ async function readIndexEducationPdf(file,onProgress=()=>{}){
  }
  return pages;
 }
+function choosePdfTeacherName(names,note){
+ const box=document.getElementById('pdfTeacherFallback'),select=document.getElementById('pdfTeacherSelect'),label=document.getElementById('pdfTeacherFallbackNote'),button=document.getElementById('confirmPdfTeacherBtn');
+ box.classList.remove('hidden');label.textContent=note;
+ select.innerHTML='<option value="">Seleziona il docente…</option>'+names.map((n,i)=>`<option value="${i+1}">${esc(n)}</option>`).join('');
+ importStatus.textContent='Seleziona il docente corretto per continuare.';
+ return new Promise(resolve=>{pendingPdfChoice=resolve;button.onclick=()=>{
+  const i=Number(select.value)-1;if(i<0||!names[i]){label.textContent='Seleziona un docente dall’elenco.';return}
+  box.classList.add('hidden');pendingPdfChoice=null;resolve(names[i]);
+ }});
+}
 async function importPdf(file){
- const {parseIndexEducationPages,resolveTeacherPage,listDetectedTeachers}=await import('/pdf-layout-parser.js');
  const pages=await readIndexEducationPdf(file,text=>{importStatus.textContent=text});
+ const {parseAllSchoolPdfPages}=await import('/pdf-layout-parser.js?v=16.14.6');
+ let parsed;
+ try{parsed=window.OrarioSchoolTeacherMatch.canonicalizeSchedule(parseAllSchoolPdfPages(pages,{maxPeriods:MAX_PERIODS}))}
+ catch(e){if(pages.length===1)return importPdfSinglePage(file,pages);throw e}
+ if(parsed.failures.length||parsed.unrecognizedPages.length)throw new Error('Alcune pagine di orario non sono state riconosciute. Verifica il PDF prima di importare.');
+ const match=window.OrarioSchoolTeacherMatch,names=match.teacherNames(parsed.teachers,parsed.entries).sort((a,b)=>a.localeCompare(b,'it'));
+ if(!names.length)throw new Error('Non trovo nomi di docenti nel PDF.');
+ const profile={firstName:state.meta.firstName,lastName:state.meta.lastName,fullName:fullName()};
+ const teacher=match.resolveProfileTeacher(names,profile)||await choosePdfTeacherName(names,'Seleziona il tuo nome tra i docenti di tutte le pagine.');
+ if(!teacher)throw new Error('Importazione annullata.');
+ const entries=match.teacherEntries(parsed.entries,teacher);
+ if(!entries.length)throw new Error('Nessuna lezione riconosciuta per il docente selezionato.');
+ const out=clone(EMPTY_STATE);out.meta=clone(state.meta);
+ const result=match.personalSlotsFromEntries(entries,teacher,e=>e.time||'',MAX_PERIODS);
+ out.slots=result.slots;out.meta.maxPeriods=Math.min(MAX_PERIODS,Math.max(result.maxP,parsed.maxPeriods||6));
+ const times=parsed.periodTimes?.[0];if(Array.isArray(times)&&times.some(Boolean))out.meta.periodTimes=times;
+ const issueCount=(parsed.failures?.length||0)+(parsed.unrecognizedPages?.length||0);
+ return {state:out,detail:`Analizzate ${pages.length} pagine · ${entries.length} impegni per ${teacher}.${issueCount?' Alcune pagine richiedono verifica.':''}`};
+}
+async function importPdfSinglePage(file,existingPages=null){
+ const {parseIndexEducationPages,resolveTeacherPage,listDetectedTeachers}=await import('/pdf-layout-parser.js?v=16.14.6');
+ const pages=existingPages||await readIndexEducationPdf(file,text=>{importStatus.textContent=text});
  const profile={firstName:state.meta.firstName,lastName:state.meta.lastName,fullName:fullName()};
  const match=resolveTeacherPage(pages,profile),teachers=listDetectedTeachers(pages);
  let selectedPage=match.status==='matched'?match.pageNumber:null;
