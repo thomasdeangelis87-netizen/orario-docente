@@ -168,7 +168,11 @@
       const overlap=[...t.cols.keys()].filter(k=>s.cols.has(k)).length*[...t.slots.keys()].filter(k=>s.slots.has(k)).length;
       if(overlap>score){score=overlap;pair=[t,s]}
     }
-    if(!pair||score<50)return null;
+    if(!pair||score<50){
+      const teacher=teachers.slice().sort((a,b)=>b.personScore-a.personScore)[0];
+      if(!teacher||teacher.personScore<3)return null;
+      pair=[teacher,{name:'',cols:new Map(),slots:new Map()}];
+    }
     const [t,s]=pair,entries=[],classCells=[],people=new Map();
     for(const [slot,tr] of t.slots){
       const [day,period]=slot.split('-').map(Number),sr=s.slots.get(slot)||[];
@@ -184,8 +188,8 @@
       }
     }
     if(!entries.length)return null;
-    return {source:fileName+' · '+t.name+' + '+s.name,entries,classCells,teachers:[...people.values()],
-      maxPeriods:Math.max(...entries.map(e=>e.period))};
+    return {source:fileName+' · '+[t.name,s.name].filter(Boolean).join(' + '),entries,classCells,teachers:[...people.values()],
+      maxPeriods:Math.max(...entries.map(e=>e.period)),inferredTeacherGrid:!s.name};
   }
   root.OrarioPersonalSheet={classKey,matchesShort,personalSheet,supplementPersonalClasses,flexibleClassSheets};
 })(typeof window!=='undefined'?window:globalThis);
