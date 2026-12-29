@@ -1387,14 +1387,14 @@ async function auditSchoolStorage(){
   }
 }
 async function downloadAccreditationSchedule(){
- try{
-  const token=await currentUser.jwt();
-  const response=await fetch('/.netlify/functions/school-accreditation-schedule',{headers:{'Authorization':'Bearer '+token,'X-Orario-Identity':token},cache:'no-store'});
-  if(response.status===404)return null;
-  if(!response.ok)return null;
-  const encoded=response.headers.get('x-file-name')||'orario.pdf';let name='orario.pdf';try{name=decodeURIComponent(encoded)}catch{}
-  return new File([await response.blob()],name,{type:response.headers.get('content-type')||''});
- }catch(error){console.warn('Recupero allegato accreditamento:',error);return null}
+ const token=await currentUser.jwt();
+ const response=await fetch('/.netlify/functions/school-accreditation-schedule',{headers:{'Authorization':'Bearer '+token,'X-Orario-Identity':token},cache:'no-store'});
+ if(!response.ok){
+  let detail={};try{detail=await response.json()}catch{}
+  throw new Error(detail.error||`Recupero allegato non riuscito (HTTP ${response.status}).`);
+ }
+ const encoded=response.headers.get('x-file-name')||'orario.pdf';let name='orario.pdf';try{name=decodeURIComponent(encoded)}catch{}
+ return new File([await response.blob()],name,{type:response.headers.get('content-type')||''});
 }
 auditSchoolStorageBtn.onclick=async()=>{try{await auditSchoolStorage()}catch(e){alert(e.message)}};
 schoolUploadBtn.onclick=async()=>{
