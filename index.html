@@ -999,7 +999,7 @@ function renderPersonalLegend(){
 }
 function sameClass(a,b){const A=canonicalActivity(a),B=canonicalActivity(b);return A===B||A.includes(B)||B.includes(A)}
 function refreshSchoolFilters(){const t=schoolTeacherFilter.value,c=schoolClassFilter.value;schoolTeacherFilter.innerHTML='<option value="">Tutti i docenti</option>'+schoolData.teachers.slice().sort((a,b)=>a.name.localeCompare(b.name,'it')).map(x=>`<option>${esc(x.name)}</option>`).join('');schoolClassFilter.innerHTML='<option value="">Tutte le classi</option>'+schoolClasses().map(x=>`<option>${esc(x)}</option>`).join('');if([...schoolTeacherFilter.options].some(o=>o.value===t))schoolTeacherFilter.value=t;if([...schoolClassFilter.options].some(o=>o.value===c))schoolClassFilter.value=c}
-function renderClassSchedule(el,className){if(!el)return;let h='<div class="cs csh">ORA</div>';DAYS.forEach(d=>h+=`<div class="cs csh">${esc(d.name)}</div>`);for(let p=1;p<=schoolMaxPeriods();p++){h+=`<div class="cs csp">${p}ª ora</div>`;for(let d=0;d<6;d++){const cell=(schoolData.classCells||[]).find(x=>sameClass(x.className,className)&&x.day===d&&x.period===p);if(cell)h+=`<div class="cs csc"><strong>${esc(cell.subject||'—')}</strong><small>${esc(cell.teacher||'—')}</small><small>(${esc(schoolTime(d,p-1))})</small></div>`;else h+='<div class="cs csc"><span class="empty">—</span></div>'}const anyPause=DAYS.some((_,d)=>breaksAfterPeriod(d,p).length);if(anyPause){h+='<div class="cs csp pause-label">PAUSA</div>';for(let d=0;d<6;d++){const bs=breaksAfterPeriod(d,p);h+=bs.length?`<div class="cs csc pause-cell"><small>${bs.map(b=>`Pausa ${esc(b.start)}–${esc(b.end)}`).join('<br>')}</small></div>`:'<div class="cs csc pause-cell"><small>—</small></div>'}}}el.innerHTML=h}
+function renderClassSchedule(el,className){if(!el)return;let h='<div class="cs csh">ORA</div>';DAYS.forEach(d=>h+=`<div class="cs csh">${esc(d.name)}</div>`);for(let p=1;p<=schoolMaxPeriods();p++){h+=`<div class="cs csp">${p}ª ora</div>`;for(let d=0;d<6;d++){const cells=(schoolData.classCells||[]).filter(x=>sameClass(x.className,className)&&x.day===d&&x.period===p);if(!cells.length){for(const e of (schoolData.entries||[])){if(e.day===d&&e.period===p&&canonicalActivity(e.activity)===canonicalActivity(className))cells.push({subject:e.subject,teacher:e.teacher})}}if(cells.length)h+=`<div class="cs csc">${[...new Set(cells.map(c=>c.subject||'—'))].map(v=>`<strong>${esc(v)}</strong>`).join('')}${[...new Set(cells.map(c=>c.teacher||'—'))].map(v=>`<small>${esc(v)}</small>`).join('')}<small>(${esc(schoolTime(d,p-1))})</small></div>`;else h+='<div class="cs csc"><span class="empty">—</span></div>'}const anyPause=DAYS.some((_,d)=>breaksAfterPeriod(d,p).length);if(anyPause){h+='<div class="cs csp pause-label">PAUSA</div>';for(let d=0;d<6;d++){const bs=breaksAfterPeriod(d,p);h+=bs.length?`<div class="cs csc pause-cell"><small>${bs.map(b=>`Pausa ${esc(b.start)}–${esc(b.end)}`).join('<br>')}</small></div>`:'<div class="cs csc pause-cell"><small>—</small></div>'}}}el.innerHTML=h}
 
 function schoolTeacherNames(){
   return (schoolData.teachers||[])
@@ -1085,7 +1085,14 @@ function teacherLabelContains(label,officialName){
   return new RegExp(`(^|\\s|\\+|\\/|&|;)${escaped}(?=$|\\s|\\+|\\/|&|;)`,'i').test(whole);
 }
 function schoolTeacherEntries(name){
-  return (schoolData.entries||[]).filter(e=>teacherLabelContains(e.teacher,name));
+  const entries=schoolData.entries||[];
+  const own=entries.filter(e=>teacherLabelContains(e.teacher,name));
+  if((schoolData.classCells||[]).length)return own;
+  return own.map(e=>{
+    const others=entries.filter(x=>x.day===e.day&&x.period===e.period&&canonicalActivity(x.activity)===canonicalActivity(e.activity)&&!teacherLabelContains(x.teacher,name)).map(x=>x.teacher);
+    const coTeachers=[...new Set([...(e.coTeachers||[]),...others])];
+    return {...e,coTeachers};
+  });
 }
 function renderSchoolPersonalImport(){
   const box=document.getElementById('schoolPersonalImport');
