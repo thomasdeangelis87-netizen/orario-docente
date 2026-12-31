@@ -97,6 +97,8 @@ export default async (req,context) => {
         if(!Array.isArray(index)) index=[];
         index=[id,...index.filter(x=>x!==id)].slice(0,500);
         await setJSON('accreditations-index',index);
+        try{await setJSON('accreditation-by-user/'+encodeURIComponent(user.id),{id});}
+        catch(error){console.warn('Indice accreditamento non aggiornato',error?.name||'error');}
         return json(200,{ok:true,request});
       }
 
