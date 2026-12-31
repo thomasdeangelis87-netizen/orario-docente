@@ -955,7 +955,10 @@ async function importWholeSchoolExcel(file){
 }
 async function dispatchSchoolScheduleFile(file){return window.OrarioSchoolUploadDispatcher.dispatchSchoolScheduleUpload(file,{pdf:importWholeSchoolPdf,excel:importWholeSchoolExcel},window.OrarioScheduleFileType.detectScheduleFileKind)}
 function schoolClasses(){const set=new Map();const src=(schoolData.classCells&&schoolData.classCells.length)?schoolData.classCells.map(x=>x.className):schoolData.entries.map(e=>e.activity);src.forEach(a=>{a=cleanCell(a);if(!a||/^D$/i.test(a)||/^LIBERO$/i.test(a))return;const k=canonicalActivity(a);if(!set.has(k))set.set(k,a)});return [...set.values()].sort((a,b)=>a.localeCompare(b,'it',{numeric:true}))}
-function myClasses(){const set=new Map();Object.values(state.slots||{}).forEach(v=>{const a=cleanCell(v&&v[0]);if(!a||/^D$/i.test(a))return;const k=canonicalActivity(a);if(!set.has(k))set.set(k,a)});return [...set.values()]}
+function splitScheduleActivities(value){
+  return cleanCell(value).split(/\s+\/\s+(?=[1-5]\s*(?:[°^]\s*)?[A-Z](?=\s|$))/i).map(cleanCell).filter(Boolean);
+}
+function myClasses(){const set=new Map();Object.values(state.slots||{}).forEach(v=>splitScheduleActivities(v&&v[0]).forEach(a=>{if(/^D$/i.test(a))return;const k=canonicalActivity(a);if(!set.has(k))set.set(k,a)}));return [...set.values()]}
 function renderPersonalLegend(){
   const el=document.getElementById('personalLegend');
   if(!el)return;
@@ -968,7 +971,7 @@ function renderPersonalLegend(){
     const raw=cleanCell(v&&v[0]);
     if(!raw)return;
 
-    raw.split('/').map(cleanCell).filter(Boolean).forEach(activity=>{
+    splitScheduleActivities(raw).forEach(activity=>{
       if(/^D$/i.test(activity)||/^DISPONIBIL/i.test(activity)){
         hasAvailability=true;
         return;
@@ -1157,7 +1160,7 @@ async function importMySchoolSchedule(){
 
       if(!slots[key]){
         slots[key]=[activity,schoolTime(d,p),{coTeachers:[],subjects:[],teacherLabels:[],sourceLines:[]}];
-      }else if(slots[key][0]!==activity && !slots[key][0].split(' / ').some(x=>canonicalActivity(x)===canonicalActivity(activity))){
+      }else if(slots[key][0]!==activity && !splitScheduleActivities(slots[key][0]).some(x=>canonicalActivity(x)===canonicalActivity(activity))){
         slots[key][0]=slots[key][0]+' / '+activity;
       }
 
