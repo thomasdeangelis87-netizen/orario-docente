@@ -1090,10 +1090,15 @@ function teacherLabelContains(label,officialName){
 function schoolTeacherEntries(name){
   const entries=schoolData.entries||[];
   const own=entries.filter(e=>teacherLabelContains(e.teacher,name));
-  if((schoolData.classCells||[]).length)return own;
   return own.map(e=>{
-    const others=entries.filter(x=>x.day===e.day&&x.period===e.period&&canonicalActivity(x.activity)===canonicalActivity(e.activity)&&!teacherLabelContains(x.teacher,name)).map(x=>x.teacher);
-    const coTeachers=[...new Set([...(e.coTeachers||[]),...others])];
+    const sameSlot=x=>Number(x.day)===Number(e.day)&&Number(x.period)===Number(e.period);
+    const others=entries.filter(x=>sameSlot(x)&&canonicalActivity(x.activity)===canonicalActivity(e.activity))
+      .flatMap(x=>splitTeacherLabel(x.teacher));
+    const cells=(schoolData.classCells||[]).filter(x=>sameSlot(x)&&canonicalActivity(x.className)===canonicalActivity(e.activity))
+      .flatMap(x=>splitTeacherLabel(x.teacher));
+    const coTeachers=[...(e.coTeachers||[]),...splitTeacherLabel(e.teacher),...others,...cells]
+      .map(cleanCell).filter(t=>t&&normText(t)!==normText(name))
+      .filter((t,i,all)=>all.findIndex(v=>normText(v)===normText(t))===i);
     return {...e,coTeachers};
   });
 }
@@ -1402,7 +1407,9 @@ async function publishSchoolScheduleFile(selectedFile){
   const keepTimes=clone(schoolPeriodTimes()),keepBreaks=clone(ensureSchoolBreaks()),keepMax=schoolMaxPeriods();
   schoolData=await dispatchSchoolScheduleFile(selectedFile);
   if(!schoolData.entries?.length||!schoolData.teachers?.length)throw new Error('Nessun impegno riconosciuto nel file.');
-  if(!confirm('Pubblicare questo orario per la scuola?\n'+schoolData.teachers.length+' docenti · '+schoolData.entries.length+' impegni.\nLa pubblicazione sostituisce l’orario condiviso precedente.')){
+  const {summarizeSchool}=await import('/school-diagnostics.js?v=1');
+  const checks=summarizeSchool(schoolData.entries);
+  if(!confirm('Pubblicare questo orario per la scuola?\n'+schoolData.teachers.length+' docenti · '+schoolData.entries.length+' impegni.\n'+checks.sharedClassSlots+' fasce con più docenti · '+checks.multiClassSlots+' fasce con più classi per docente.\nLa pubblicazione sostituisce l’orario condiviso precedente.')){
     schoolData=previous;return;
   }
   const isPdf=schoolData.importFormat==='pdf';
@@ -1661,8 +1668,61 @@ window.addEventListener('orario-email-change',async event=>{
  }catch(error){console.error('Email change finalization error',error);toast('E-mail confermata. Esci e accedi con il nuovo indirizzo.')}
 });
 window.addEventListener('orario-auth-error',event=>{console.error(event.detail);showAuth();toast(event.detail||'Accesso non disponibile: riprova più tardi')});
+window.OrarioSupport={
+ async diagnose(){
+  if(!currentUser)return {available:false,message:'Accedi al tuo account per verificare l’orario.'};
+  if(!state.meta.schoolCode)return {available:false,message:'Collega prima la scuola da Orario scuola.'};
+  if(!schoolCloudVerified)await loadSchoolCloud({showError:false,saveProfile:false});
+  if(!schoolCloudVerified)return {available:false,message:'L’orario ufficiale non è disponibile o non è verificato nel cloud.'};
+  const teacher=cleanCell(state.meta.schoolTeacherName||schoolTeacherMatch());
+  if(!teacher||!schoolTeacherNames().some(t=>normText(t)===normText(teacher)))
+   return {available:false,message:'Seleziona il tuo nome in Orario scuola per collegare l’orario personale.'};
+  const {planPersonalRepair,summarizeSchool}=await import('/school-diagnostics.js?v=1');
+  const entries=schoolTeacherEntries(teacher);
+  if(!entries.length)return {available:false,message:'Il nome è associato ma non risultano impegni nell’orario ufficiale. Segnala il problema al referente.'};
+  const plan=planPersonalRepair({slots:state.slots,entries,teacher,time:schoolTime});
+  return {available:true,teacher,plan,school:summarizeSchool(schoolData.entries||[]),version:schoolData.version||1};
+ },
+ async repair(){
+  const owner=currentUser?.id;
+  const diagnosis=await this.diagnose();
+  if(!owner||currentUser?.id!==owner)return 'Account cambiato. Nessuna modifica applicata.';
+  if(!diagnosis.available)return diagnosis.message;
+  const {plan}=diagnosis;
+  if(!plan.stats.changedSlots)return 'Non ci sono aggiunte sicure da applicare. Le eventuali differenze in conflitto restano invariate.';
+  if(!confirm('Aggiungere al tuo orario '+plan.stats.changedSlots+' fasce con dati presenti nell’orario ufficiale? Le fasce in conflitto resteranno invariate. Verrà salvata una copia locale per il ripristino.'))return 'Correzione annullata.';
+  const key='orario-support-backup:'+currentUser.id;
+  const previous={slots:clone(state.slots||{}),maxPeriods:state.meta.maxPeriods,createdAt:new Date().toISOString()};
+  try{
+   const old=JSON.parse(localStorage.getItem(key)||'[]');
+   localStorage.setItem(key,JSON.stringify([previous,...(Array.isArray(old)?old:[])].slice(0,3)));
+  }catch{return 'Impossibile creare la copia locale. Nessuna modifica applicata.'}
+  state.slots=plan.slots;
+  state.meta.maxPeriods=Math.min(MAX_PERIODS,Math.max(Number(state.meta.maxPeriods)||6,...Object.keys(state.slots).map(k=>(Number(k.split('-')[1])||0)+1)));
+  render();
+  if(!await persistProfileNow()){
+   state.slots=previous.slots;state.meta.maxPeriods=previous.maxPeriods;render();
+   return 'Salvataggio cloud non confermato. La vista locale è stata ripristinata; verifica la connessione prima di riprovare.';
+  }
+  return 'Correzione salvata per il tuo orario personale. Le fasce in conflitto non sono state modificate.';
+ },
+ async restore(){
+  if(!currentUser)return 'Accedi prima di ripristinare.';
+  const key='orario-support-backup:'+currentUser.id;
+  let backups;
+  try{backups=JSON.parse(localStorage.getItem(key)||'[]')}catch{return 'Copia locale non leggibile.'}
+  if(!backups.length)return 'Nessuna copia di ripristino su questo dispositivo.';
+  if(!confirm('Ripristinare la copia locale del '+new Date(backups[0].createdAt).toLocaleString('it-IT')+'? Sostituirà l’orario personale corrente.'))return 'Ripristino annullato.';
+  const current={slots:clone(state.slots||{}),maxPeriods:state.meta.maxPeriods,createdAt:new Date().toISOString()};
+  state.slots=clone(backups[0].slots);state.meta.maxPeriods=backups[0].maxPeriods;render();
+  if(!await persistProfileNow()){state.slots=current.slots;state.meta.maxPeriods=current.maxPeriods;render();return 'Ripristino cloud non confermato. La vista locale è stata recuperata.'}
+  try{localStorage.setItem(key,JSON.stringify([current,...backups.slice(1)].slice(0,3)))}catch{}
+  return 'Copia ripristinata e salvata online.';
+ }
+};
+
 </script>
 <script type="module" src="/identity-client.js?v=16.10.27"></script>
-<script defer src="/school-help-chat.js?v=2"></script>
+<script defer src="/school-help-chat.js?v=3"></script>
 </body>
 </html>

@@ -30,6 +30,11 @@ body{font-family:Inter,system-ui;background:#f4f8fc;color:#10233f;margin:0}
 </div>
 
 <div id="dashboard" class="hidden">
+  <div class="card" id="supportPanel">
+    <div class="toolbar"><h2>Assistenza orari</h2><button class="btn" id="supportCasesRefresh">Carica segnalazioni</button></div>
+    <p class="meta">Segnalazioni inviate dagli utenti con i conteggi della diagnosi. Le risposte sono visibili nella loro chat.</p>
+    <p id="supportCasesMsg" class="meta" role="status"></p><div id="supportCasesList"></div>
+  </div>
   <div class="hero">
     <div class="toolbar" style="justify-content:space-between">
       <div><h1>Pannello di controllo</h1><p style="margin:4px 0 0">Gestione richieste, approvazioni e codici scuola.</p></div>
@@ -263,4 +268,5 @@ $('createBtn').onclick=async()=>{
   }catch(e){m.className='note';m.textContent='⚠️ '+(e?.message||e);}
 };
 </script>
+<script defer src="/support-admin.js?v=1"></script>
 </body></html>
