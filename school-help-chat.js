@@ -2,6 +2,7 @@
 (() => {
   const onSchoolsPage=location.pathname.startsWith('/scuole');
   let session=null, opened=false;
+  let aiHistory=[];
   const make=(tag,props={},text='')=>{
     const el=document.createElement(tag);
     Object.assign(el,props);
@@ -26,7 +27,7 @@
   input.setAttribute('aria-label','Messaggio per l’assistente');
   const send=make('button',{type:'submit',className:'od-send'},'Invia');
   form.append(input,send);
-  const note=make('div',{className:'od-note'},'Le domande libere possono essere inviate al servizio AI. Non inserire password o dati degli alunni.');
+  const note=make('div',{className:'od-note'},'Le domande e la cronologia della chat possono essere inviate al servizio AI di OpenAI. Questa chat è separata da ChatGPT. Non inserire password o dati degli alunni.');
   const toggle=make('button',{type:'button',className:'od-toggle'},'💬 Assistente scuola');
   toggle.setAttribute('aria-expanded','false');
   panel.append(head,log,actions,form,note);root.append(panel,toggle);document.body.append(root);
@@ -119,6 +120,15 @@
     if(!response.ok)throw new Error(data.error||'Supporto non disponibile.');
     return data;
   }
+  async function askAI(question,diagnostic=null){
+    const result=await api('POST',{question,history:diagnostic?[]:aiHistory,...(diagnostic?{diagnostic}:{})});
+    aiHistory=[...aiHistory,{role:'user',content:question},{role:'assistant',content:result.answer}].slice(-6);
+    say(result.answer);
+  }
+  async function explainDiagnosis(stats){
+    say('Invio al servizio AI soltanto i conteggi della diagnosi e la richiesta di spiegazione. Nessun nome o file dell’orario.');
+    await askAI('Spiega questi risultati della diagnosi e indicami come risolvere eventuali problemi.',stats);
+  }
   async function diagnoseSchedule(){
     if(!window.OrarioSupport){say('Apri l’app con il tuo account per diagnosticare l’orario.');return}
     const d=await window.OrarioSupport.diagnose();
@@ -130,6 +140,12 @@
       ', nomi in compresenza mancanti '+s.missingCoTeachers+', conflitti da verificare '+s.conflicts+
       '. Nella scuola risultano '+d.school.sharedClassSlots+' fasce con più docenti e '+d.school.multiClassSlots+' con più classi per docente.');
     if(s.changedSlots)button('Ripara il mio orario',async()=>{say(await window.OrarioSupport.repair());await diagnoseSchedule()});
+    button('Chiedi spiegazione AI dei conteggi',()=>explainDiagnosis({
+      expectedSlots:s.expectedSlots,missingSlots:s.missingSlots,missingActivities:s.missingActivities,
+      missingCoTeachers:s.missingCoTeachers,missingSubjects:s.missingSubjects,missingSourceLines:s.missingSourceLines,
+      conflicts:s.conflicts,changedSlots:s.changedSlots,invalidEntries:s.invalidEntries,
+      sharedClassSlots:d.school.sharedClassSlots,multiClassSlots:d.school.multiClassSlots
+    }));
     button('Ripristina copia locale',async()=>say(await window.OrarioSupport.restore()));
     if(session?.canManage)button('Rianalizza file scuola',upload);
     button('Segnala al supporto',()=>reportIssue('compresenze',s));
@@ -194,7 +210,7 @@
   toggle.onclick=()=>opened?hide():open();close.onclick=hide;
   window.addEventListener('orario-auth-ready',()=>{if(opened)refresh()});
   window.addEventListener('orario-login',()=>{if(opened)refresh()});
-  window.addEventListener('orario-logout',()=>{session=null;renderActions()});
+  window.addEventListener('orario-logout',()=>{session=null;aiHistory=[];renderActions()});
   form.onsubmit=async e=>{
     e.preventDefault();const q=input.value.trim();if(!q)return;
     input.value='';say(q,true);
@@ -210,7 +226,7 @@
     if(/docent|colleg/i.test(q)){teachers();return}
     if(!session){say('Per le domande personalizzate accedi al tuo account. Puoi comunque usare i pulsanti della guida.');return}
     send.disabled=true;
-    try{const result=await api('POST',{question:q});say(result.answer)}
+    try{await askAI(q)}
     catch(e){say(e.message)}
     finally{send.disabled=false;input.focus()}
   };
