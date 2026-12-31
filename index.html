@@ -1401,6 +1401,10 @@ async function publishSchoolScheduleFile(selectedFile){
  try{
   const keepTimes=clone(schoolPeriodTimes()),keepBreaks=clone(ensureSchoolBreaks()),keepMax=schoolMaxPeriods();
   schoolData=await dispatchSchoolScheduleFile(selectedFile);
+  if(!schoolData.entries?.length||!schoolData.teachers?.length)throw new Error('Nessun impegno riconosciuto nel file.');
+  if(!confirm('Pubblicare questo orario per la scuola?\n'+schoolData.teachers.length+' docenti · '+schoolData.entries.length+' impegni.\nLa pubblicazione sostituisce l’orario condiviso precedente.')){
+    schoolData=previous;return;
+  }
   const isPdf=schoolData.importFormat==='pdf';
   if(!isPdf||!schoolData.periodTimes||!Object.values(schoolData.periodTimes).some(x=>Array.isArray(x)&&x.some(Boolean)))schoolData.periodTimes=keepTimes;
   schoolData.breaks=keepBreaks;schoolData.maxPeriods=Math.max(keepMax,clampPeriods(schoolData.maxPeriods,6));
@@ -1659,5 +1663,6 @@ window.addEventListener('orario-email-change',async event=>{
 window.addEventListener('orario-auth-error',event=>{console.error(event.detail);showAuth();toast(event.detail||'Accesso non disponibile: riprova più tardi')});
 </script>
 <script type="module" src="/identity-client.js?v=16.10.27"></script>
+<script defer src="/school-help-chat.js?v=1"></script>
 </body>
 </html>
